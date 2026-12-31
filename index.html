@@ -104,6 +104,12 @@ label{font-weight:700;font-size:16px;display:block;margin-bottom:6px}
 .e2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.et{display:grid;grid-template-columns:110px 1fr;gap:12px}.e2,.et{align-items:end}
 .salva{position:fixed;left:0;right:0;bottom:0;background:var(--w);border-top:4px solid var(--k);padding:12px 18px;display:flex;gap:16px;align-items:center;justify-content:flex-end;font-weight:650}
 .salva .btn{width:auto;min-width:140px}
+.eq2{display:flex;gap:.7rem;height:8rem;align-items:center;width:62rem}.eq2 i{flex:1;height:100%;background:var(--k);transform:scaleY(.08)}
+.eq2.on i{animation:eqz .7s ease-in-out infinite alternate}.eq2.on i:nth-child(3n){animation-duration:.5s}.eq2.on i:nth-child(4n+1){animation-duration:.9s}.eq2.on i:nth-child(5n+2){animation-duration:.62s;animation-delay:-.3s}
+@keyframes eqz{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
+#avs{position:fixed;right:4rem;bottom:2rem;background:var(--k);color:var(--w);border:0;padding:1rem 1.6rem;font-size:1.6rem;font-weight:700}
+.eq2f{border:4px solid var(--k);padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}.eq2f legend{font-family:"Alfa Slab One";font-size:19px;padding:0 8px}
+.edit input[type=range],.edit input[type=file]{border-width:0;background:none;padding:8px 0}.edit [data-corte]:not([hidden]){display:flex;flex-direction:column;gap:12px}.edit .e2 .btn{text-align:center}
 </style></head><body>
 <script>
 /* ============================================================
@@ -125,8 +131,11 @@ const QUIZ=[
  {q:"“Esse aí é um baita *balaqueiro*!” O sujeito é…",o:["Vendedor de bala no ônibus","Contador de vantagem","Tocador de balalaica","Baleado"],certa:1,x:"Fala muito e entrega pouco. Todo grupo de amigos tem um."},
  {q:"“Tá um frio de *renguear cusco*.” Quão frio está?",o:["Um casaquinho resolve","Frio de ar-condicionado de shopping","Tão frio que o cachorro sai mancando","Frio só de madrugada"],certa:2,x:"Renguear é mancar. Nem o cachorro aguenta."},
  {q:"A guria oferece uma *bergamota* bem suculenta. Tu ganhaste…",o:["Uma tangerina","Um queijo italiano","Um beijo de língua","Uma linguiça"],certa:0,x:"É a mexerica. Comida no sol, com a mão fedendo o dia todo."},
- {q:"“Tô *atucanado*, me deixa!” Ele está…",o:["De nariz entupido","Apaixonado","Bêbado de cachaça","Preocupado, cheio de coisa na cabeça"],certa:3,x:"Atucanado é quem está com a cabeça cheia. Tipo eu, montando este exame."}
+ {q:"“Tô *atucanado*, me deixa!” Ele está…",o:["De nariz entupido","Apaixonado","Bêbado de cachaça","Preocupado, cheio de coisa na cabeça"],certa:3,x:"Atucanado é quem está com a cabeça cheia. Tipo eu, montando este exame."},
+ {q:"“O índio velho chegou no baile de braço dado com a *china* dele.” Quem é a china?",o:["A louça da avó","A mulher dele","Uma turista de Pequim","A égua de estimação"],certa:1,x:"China é mulher, no gauchês dos antigos. Nada a ver com Pequim."},
+ {q:"“Não convida esse *chinelão* pro churrasco!” Como é o sujeito?",o:["Anda sempre de havaianas","Calça 46","É dono de sapataria","É um bagaceiro, sem classe nenhuma"],certa:3,x:"Chinelão é o bagaceira. Come toda a picanha e trouxe só o gelo."}
 ];
+const QUIZ_NOVAS=2; // últimas perguntas acrescentadas depois da 1a versão
 
 // g = gaúcho, b = baiano
 const PARES=[
@@ -137,27 +146,63 @@ const PARES=[
 const ORDEM_B=[4,7,1,9,0,6,3,8,2,5]; // ordem embaralhada da coluna baiana
 
 const BENTO=[
- {img:"navio",t:"O preso",g:"Em agosto de 1837, um taura chamado Bento Gonçalves, o mandachuva dos Farrapos, vinha engaiolado num navio. O barco deu pane e largaram o vivente em Salvador.",b:"O chefe da revolta gaúcha ia preso pra Fernando de Noronha. O navio quebrou e ele veio parar aqui, de graça, em Salvador.",n:"Pergunta antes: alguém sabe quem é Bento Gonçalves? O nome dele batiza a cidade do vinho."},
- {img:"forte",t:"O xilindró",g:"Botaram o vivente no Forte do Mar. Lugar úmido, encarangado, sem um mate, sem nada. Bah, uma judiaria.",b:"Trancaram o homem no Forte São Marcelo. Aquele mesmo, redondo, que você vê do Elevador Lacerda.",n:"Aponta que é o forte que todos já viram mil vezes."},
- {img:"cafe",t:"O café batizado",g:"Um tal de Sabino, baiano ligeiro, ajudou a tramar a fuga. E era bom se apurar: no dia 10 de setembro quiseram despachar o Bento com um café envenenado.",b:"Francisco Sabino, baiano, entrou no plano. Na mesma manhã da fuga, Bento escapou de ser envenenado no café.",n:"Pausa dramática no café. Sabino volta daqui a pouco."},
- {img:"nado",t:"O banho de mar",g:"Daí o guasca pediu, bem faceiro: “Posso dar um mergulho, pra me exercitar?”. Deixaram! Ele se atirou n’água e se mandou a la cria.",b:"Ele pediu pra tomar um banho de mar. Deixaram. Ele nadou até um barco e se picou pra Itaparica.",n:"Aqui rende: pergunta quem liberaria o preso pra tomar banho de mar."},
- {img:"carne",t:"A escapada",g:"Uns dias depois voltou, se escondeu no Desterro e se arrancou pro Sul escondido num barco. E adivinha a carga do barco, tchê?",b:"Carne seca. O gaúcho fugiu de Salvador num barco de carne seca. Um mês depois, Sabino começou a revolta dele: a Sabinada.",n:"Segura a resposta! A carne seca é o gancho para a virada."}
+ {img:"navio",t:"O preso",g:"",b:"Em agosto de 1837, Bento Gonçalves, o chefe da revolta dos Farrapos, vinha preso num navio pra Fernando de Noronha. Só que o barco quebrou no caminho e largaram o homem aqui em Salvador.",n:"Pergunta antes: alguém sabe quem é Bento Gonçalves? O nome dele batiza a cidade do vinho."},
+ {img:"forte",t:"O xilindró",g:"",b:"Trancaram o homem no Forte São Marcelo, aquele redondo que vocês veem do Elevador Lacerda. Um buraco úmido, de doer os ossos, e sem um chimarrão pra esquentar. Dava dó.",n:"Aponta que é o forte que todos já viram mil vezes."},
+ {img:"cafe",t:"O café batizado",g:"",b:"Aí entrou na história Francisco Sabino, um baiano esperto que ajudou a armar a fuga. E tinha que ser logo: na manhã de 10 de setembro, botaram veneno no café de Bento. Ele escapou por pouco.",n:"Pausa dramática no café. Sabino volta daqui a pouco."},
+ {img:"nado",t:"O banho de mar",g:"",b:"Bento pediu pro guarda um banho de mar. E o otário deixou! Ele nadou até um barco que estava esperando e se picou pra Itaparica.",n:"Aqui rende: pergunta quem liberaria o preso pra tomar banho de mar. A fala do guarda é invenção nossa, o pedido é real."},
+ {img:"carne",t:"A escapada",g:"",b:"Dias depois ele voltou, ganhou um cavalo no Bonfim, se escondeu no Desterro e, em outubro, fugiu pro Sul num barco de... carne seca! Um mês depois, Sabino começou a revolta dele: a Sabinada.",n:"Segura a resposta! A carne seca é o gancho para a virada."}
 ];
-const MUSICA={titulo:"Prenda Minha",sub:"canção do folclore gaúcho",v:["Vou-me embora, vou-me embora, prenda minha,","tenho muito que fazer.","Tenho de ir parar rodeio, prenda minha,","no campo do bem-querer."],
- fecho:"Quem botou ela no nome de um disco foi um baiano: Caetano Veloso, de Santo Amaro, em 1998."};
+const TONS=[
+ {n:"Carregado",g:[
+  "No mês em que o minuano corta feito faca e o cusco sai rengueando de frio, lá em 1837, um taura chamado Bento Gonçalves, caudilho dos Farrapos, vinha maneado num navio rumo a Fernando de Noronha. Mas o barco se esgualepou no caminho e largaram o vivente em Salvador, bah!",
+  "Trancafiaram o taura no Forte do Mar, aquele redondo no meio d’água. Um buraco úmido, de encarangar até as ideias, e nem um mate pra aquentar o peito. Que judiaria, tchê!",
+  "Aí entrou na peleia um tal de Sabino, baiano mais ligeiro que gato em telhado quente, e ajudou a tramar a fuga. E era pra ontem: na manhã de 10 de setembro, batizaram o café do Bento com veneno. O taura escapou por um fio de bigode!",
+  "Mais liso que muçum ensaboado, o Bento chegou no guarda e largou: “Tchê, me deixa dar um mergulho pra desencarangar as pernas?”. E o abostado deixou! O taura se atirou n’água, nadou até um barco que tava de tocaia e se foi a la cria pra Itaparica.",
+  "Uns dias depois o taura voltou, ganhou um pingo lá no Bonfim, se entocou no Desterro e, em outubro, se arrancou pro Sul num barco. E adivinha o que o barco levava no lombo, tchê?"]},
+ {n:"Causo de galpão",g:[
+  "Puxa o cepo, ceva o mate e escuta este causo. Era o mês em que o minuano assobia na fresta e o cusco rengueia, ano de 1837. O finado Bento Gonçalves, caudilho dos Farrapos, vinha preso num navio pra Fernando de Noronha. Pois o barco deu prego e apearam o homem em Salvador.",
+  "Meteram o Bento no Forte do Mar, redondo que nem queijo de colônia, com água por tudo que é lado. Diz que era tão úmido que o vivente criava limo nas costelas. E sem mate, gurizada! Isso não se deseja nem pra castelhano.",
+  "Mas Deus é grande e baiano é ligeiro. Um tal de Sabino se chegou de mansinho e ajudou a tramar a fuga. E já era hora: na manhã de 10 de setembro, serviram pro Bento um café batizado com veneno. Escapou por um fio de bigode, o vivente.",
+  "O Bento, com cara de terneiro desmamado, pediu pro guarda: “O amigo não me deixa banhar o lombo no mar?”. E não é que o bocaberta deixou? Saiu nadando que nem capincho, montou num barco que esperava e se sumiu pra Itaparica.",
+  "Passou uns dias quieto e voltou. No Bonfim lhe deram um pingo, no Desterro lhe deram pouso e, em outubro, se bandeou pro Sul num barco. Agora me digam, antes que o mate lave: qual era a carga do tal barco?"]},
+ {n:"Narrador de rodeio",g:[
+  "Seguuura, peão! É mês de minuano, é cusco rengueando na arquibancada, é 1837! No brete, Bento Gonçalves, caudilho dos Farrapos, preso num navio rumo a Fernando de Noronha! Mas o barco corcoveia, se esgualepa e derruba o taura onde? Em Salvadooor!",
+  "Fecharam a porteira do Forte do Mar! O homem tá lá dentro, meu povo, num brete redondo e úmido, encarangado até o garrão! E não tem mate! Eu repito: não! Tem! Mate! Que judiaria, minha gente!",
+  "E olha quem entra na pista: Sabino! Baiano ligeiro, ginete de mão cheia, armando a fuga! Mas atenção: 10 de setembro, de manhãzinha, tem veneno no café do Bento! Vai cair? Vai cair? Não caiu! O taura para no lombo do destino!",
+  "Ele pede pro guarda um banho de mar! O guarda vai deixar? Deixou! Que bocaberta! Abriu a porteira, o Bento saltou n’água, é braçada, é braçada, montou no barco que esperava e se foi a la cria pra Itaparica! Nota dez, jurado!",
+  "Quando acharam que tinha acabado, ele volta pra pista! Monta num pingo no Bonfim, se entoca no Desterro e, em outubro, se arranca pro Sul de barco! E valendo a fivela da noite: qual era a carga desse barco, meu povo?"]},
+ {n:"Bagual sem freio",g:[
+  "Bah, mas era um frio de renguear cusco e encolher os documento! Mês do minuano, 1837. O Bento Gonçalves, caudilho dos Farrapos, mais grosso que dedo destroncado, vinha maneado num navio pra Fernando de Noronha. O barco se cagou todo no caminho e cuspiram o bagual em Salvador!",
+  "Socaram o bagual no Forte do Mar, redondo e mais úmido que sovaco de tropeiro em janeiro. O vivente encarangado, de saco murcho, e sem um mate! Sem mate, tchê! Isso não é cadeia, é esculhambação!",
+  "Daí me aparece o Sabino, baiano mais ligeiro que peido em bombacha frouxa, e ajuda a armar a fuga. E te apura, homem! Na manhã de 10 de setembro, botaram veneno no café do Bento. Escapou por um pelo do sovaco!",
+  "O Bento, mais liso que muçum no sabão, larga pro guarda: “Tchê, deixa eu lavar as partes no mar?”. E o abostado deixou! Se atirou de bunda n’água, nadou até um barco que tava de tocaia e se foi a la cria pra Itaparica!",
+  "E não é que o louco de atar voltou? Ganhou um pingo no Bonfim, se entocou no Desterro que nem tatu e, em outubro, meteu o pé pro Sul num barco. Agora me diz, animal: o que é que esse barco carregava?"]},
+ {n:"Trova rimada",g:[
+  "Quando o minuano cortava\ne o cusco ia rengueando,\nem trinta e sete, um navio\nlevava o Bento penando.\nCaudilho dos Farroupilhas,\nia a Noronha, maneado:\nquebrou o barco, e na Bahia\nlargaram o desgraçado.",
+  "No Forte do Mar, redondo,\ntrancaram o farroupilha,\nencarangado e mofando,\nsem roda, cuia ou família.\nNem mate tinha o coitado\npra aquentar o coração:\njudiaria mais medonha\nnunca se viu no rincão.",
+  "Sabino, baiano vivo,\ntramou a fuga em segredo,\ne o tempo andava apertado:\ndez de setembro, bem cedo,\nbotaram foi no café\nveneno pro general.\nPor um fio de bigode\nnão deu um triste final.",
+  "“Seu guarda, me dê licença\ndum banho, que eu tô entrevado!”\nE o bocaberta do guarda\ndeixou, todo abobalhado.\nO Bento caiu no mar,\nnadou feito bicho arisco,\ne um barco que o esperava\nfoi pra Itaparica, num risco.",
+  "Voltou, ganhou um cavalo\nlá nas bandas do Bonfim,\nno Desterro se escondeu\naté a poeira ter fim.\nEm outubro, de barquinho,\npro Sul se foi, apressado.\nMe respondam, meus baianos:\nde que ele ia carregado?"]}
+];
+BENTO.forEach((s,i)=>s.g=TONS[0].g[i]);
+// l = trecho real, s = áudio (preenchido pelo editor)
+const MUSICAS=[{t:"Prenda Minha",a:"Folclore gaúcho",l:"Vou-me embora, vou-me embora, prenda minha,\ntenho muito que fazer.\nTenho de ir parar rodeio, prenda minha,\nno campo do bem-querer.",d:"Quem botou ela no nome de um disco foi um baiano: Caetano Veloso, em 1998.",s:0}];
 const VIRADA=[
  {img:"mapaIda",t:"Subia carne",b:"No começo do século XIX, a Bahia era quem mais comprava charque do Rio Grande do Sul. O principal lugar que fazia charque era Pelotas.",n:"Mostra o navio subindo. O barco do Bento era desses."},
  {img:"mapaVolta",t:"Descia açúcar",b:"Os navios voltavam do Nordeste com açúcar, coisa que não tinha no Sul. Foi ele que fez de Pelotas a capital nacional do doce.",n:"Se tiver doce de Pelotas pra servir, é agora."},
- {num:"1833",t:"Quem carregou tudo",b:"Nas duas pontas, no engenho e na charqueada, o trabalho era de gente negra escravizada. Em 1833, mais da metade de Pelotas era negra.",n:"Momento sério. Sem piada, sem pressa, e segue."},
- {img:"pao",t:"E o mais importante",b:"Pão francês tem um nome em cada canto do Brasil. Mas gaúcho e baiano chegam no balcão e pedem, sem tremer a voz: “me vê cinco cacetinhos”.",n:"Espera alguém falar “lá ele”. Vai acontecer."},
- {img:"sinal",t:"E tem mais",b:"Tem gente que para no semáforo, no farol, no sinal. Pelotas e Salvador param na sinaleira. É o mesmo povo, só muda a temperatura.",n:"Fecha a parte séria aqui e chama o Migué."}
+ {num:"1833",t:"Quem carregou tudo",b:"Nas duas pontas, no engenho e na charqueada, o trabalho era de gente negra escravizada. Em 1833, mais da metade de Pelotas era negra.",n:"Momento sério. Sem piada, sem pressa."},
+ {img:"oxum",t:"A herança ficou",b:"Oxum, orixá das águas doces, é padroeira de Pelotas desde 2024, ao lado de São Francisco de Paula. E o doce famoso tem raiz negra: eram mulheres negras que mexiam os tachos.",n:"Lei municipal 7.363, aprovada em setembro de 2024."},
+ {num:"3,2%",t:"Essa ninguém espera",b:"O Rio Grande do Sul é o estado com a maior proporção de gente de umbanda e candomblé do Brasil: 3,2%. Na Bahia é 1%. Pode conferir, é do Censo de 2022.",n:"Aqui vai dar discussão. Se reclamarem: só em Salvador são 2,8%."},
+ {img:"pao",t:"E na padaria?",b:"Pão francês tem um nome em cada canto do Brasil. Mas em Pelotas e em Salvador o vivente chega no balcão e pede, sem tremer a voz: “me vê cinco cacetinhos”.",n:"Espera alguém falar “lá ele”. Vai acontecer. É coisa de Salvador e arredores, não da Bahia toda."},
+ {img:"sinal",t:"E na rua?",b:"Tem gente que para no semáforo, no farol, no sinal. Pelotas e Salvador param na sinaleira. É o mesmo povo, só muda a temperatura.",n:"Fecha a parte séria aqui e chama o Migué."}
 ];
 const MIGUE=[
  {w:"Guaiaca",v:"Cinto de couro com bolsos, da roupa de gaúcho"},
  {w:"Esgualepado",v:"Todo quebrado, desengonçado, caindo aos pedaços"},
- {w:"Guampa",v:"Chifre, tanto do boi quanto do corno"}
+ {w:"Guampa",v:"Chifre, tanto do boi quanto do corno"},
+ {w:"Tico",v:""},
+ {w:"Borracho",v:"Bêbado, que tomou todas"}
 ];
-const REVANCHE=["Paletar","Bater a caçoleta","Estopô","É niuma"];
 const TITULOS=[[0,"Turista de Gramado"],[3,"Reprovado, Lá Ele"],[6,"Gaúcho Honorário"],[9,"Doutor em Cacetinho"]];
 const DIP={nome:"Diploma de Gauchês",orgao:"O Departamento de Assuntos Gaudérios declara que",hon:["Honra ao Mérito no Cruzamento","Mestre do Migué","Poeta da Tradução"]};
 </script>
@@ -166,6 +211,10 @@ const K='#17130f',W='#fffdf6';
 const waves=(y,n=6)=>Array.from({length:n},(_,r)=>`<path d="M${-40-(r%2)*30} ${y+r*34} ${Array.from({length:12},()=>'q30 -22 60 0').join(' ')}" fill="none" stroke="${K}" stroke-width="${7-r*.5}"/>`).join('');
 const ship=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-110 0H110L78 46H-84Z" fill="${K}"/><path d="M-84 14H88" stroke="${W}" stroke-width="5"/><path d="M-40 0V-150M42 0V-126" stroke="${K}" stroke-width="8"/><path d="M-48 -140Q-120 -80 -52 -20Z M-32 -140Q34 -84 -32 -20Z M50 -116Q112 -68 50 -20Z" fill="${W}" stroke="${K}" stroke-width="7" stroke-linejoin="round"/><path d="M-40 -150l34 10l-34 12z" fill="${K}"/></g>`;
 const fort=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-190 90L-170 -40H170L190 90Z" fill="${K}"/><path d="M-184 -40V-76H-140V-56H-100V-76H-56V-56H-20V-76H24V-56H64V-76H104V-56H140V-76H184V-40Z" fill="${K}"/><path d="M-60 -76V-140H60V-76Z" fill="${K}"/><path d="M-74 -140Q0 -196 74 -140Z" fill="${K}"/><g fill="${W}"><path d="M-130 40v-40a16 16 0 0 1 32 0v40zM-50 40v-40a16 16 0 0 1 32 0v40zM30 40v-40a16 16 0 0 1 32 0v40zM104 40v-40a16 16 0 0 1 32 0v40zM-14 -92v-18a14 14 0 0 1 28 0v18z"/></g><path d="M-124 40v-46M-114 40v-54M-104 40v-46" stroke="${K}" stroke-width="5"/><path d="M-176 58H178" stroke="${W}" stroke-width="5" stroke-dasharray="26 10"/></g>`;
+const RD='#c9201c';
+// o personagem: chapéu, bigodão e lenço vermelho. o = para onde olha
+const bento=(x,y,s=1,o=0,corpo=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${corpo?`<path d="M-120 210Q-112 92 -44 82H44Q112 92 120 210Z" fill="${K}"/><path d="M-62 206L-48 100M62 206L48 100" stroke="${W}" stroke-width="6"/>`:''}<path d="M-46 66Q0 104 46 66L54 88Q0 122 -54 88Z" fill="${RD}" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M-8 100L-34 152L-2 134L22 156L10 100Z" fill="${RD}" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M-56 -14V26Q-54 82 0 86Q54 82 56 26V-14Z" fill="${W}" stroke="${K}" stroke-width="8"/><path d="M-40 -2L-12 6M40 -2L12 6" stroke="${K}" stroke-width="9" stroke-linecap="round"/><circle cx="${-22+o}" cy="18" r="7" fill="${K}"/><circle cx="${22+o}" cy="18" r="7" fill="${K}"/><path d="M0 40Q-22 28 -44 46Q-66 62 -84 44Q-72 86 -34 74Q-10 68 0 56Q10 68 34 74Q72 86 84 44Q66 62 44 46Q22 28 0 40Z" fill="${K}"/><path d="M-128 -18Q0 -46 128 -18Q70 14 0 6Q-70 14 -128 -18Z" fill="${K}"/><path d="M-58 -24Q-64 -92 -32 -94Q0 -80 32 -94Q64 -92 58 -24Z" fill="${K}"/><path d="M-57 -36Q0 -50 57 -36" stroke="${W}" stroke-width="7" fill="none"/></g>`;
+const vento=(y)=>`<g fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round" class="bob"><path d="M20 ${y}H200q44 0 40 -32t-40 -14"/><path d="M60 ${y+34}H270"/><path d="M10 ${y+68}H150q34 2 30 28t-34 8"/></g>`;
 const COAST=[[-35.2,-5.8],[-34.8,-7.1],[-34.9,-8.05],[-35.7,-9.66],[-37.05,-10.95],[-38.5,-12.97],[-39.03,-14.8],[-39.07,-16.45],[-39.2,-17.7],[-40.3,-20.3],[-41,-22],[-42,-22.95],[-43.2,-23],[-46.3,-24],[-48.4,-25.6],[-48.5,-27.6],[-49.7,-29.35],[-50.6,-31.2],[-52.1,-32.1],[-53.4,-33.75]];
 const pj=([lo,la])=>[((lo+58)*24).toFixed(0),((-la-5)*20.6).toFixed(0)];
 const ROTA="M168 556 Q250 600 330 500 Q470 420 520 300 Q530 210 480 172";
@@ -175,11 +224,12 @@ const mapa=(volta)=>`<path d="M-20 -20H560L${COAST.map(p=>pj(p).join(' ')).join(
 <text x="116" y="512" text-anchor="middle" class="mt" fill="${W}">Pelotas</text><text x="350" y="172" text-anchor="middle" class="mt" fill="${W}">Salvador</text>
 <g>${ship(0,0,.5)}<text y="52" text-anchor="middle" class="mt" fill="${K}">${volta?'açúcar':'charque'}</text><animateMotion dur="7s" repeatCount="indefinite" keyPoints="${volta?'1;0':'0;1'}" keyTimes="0;1" calcMode="linear" path="${ROTA}"/></g>`;
 const ART={
- navio:()=>`<circle cx="470" cy="130" r="58" fill="${W}" stroke="${K}" stroke-width="8"/><g class="bob">${ship(300,380,1.7)}</g>${waves(450)}`,
- forte:()=>`<circle cx="120" cy="120" r="52" fill="${K}"/>${fort(300,360)}${waves(464)}`,
- cafe:()=>`<g class="steam" fill="none" stroke="${K}" stroke-width="12" stroke-linecap="round"><path d="M230 200q-34 -40 0 -76t0 -76"/><path d="M300 200q-34 -40 0 -76t0 -76"/><path d="M370 200q-34 -40 0 -76t0 -76"/></g><path d="M140 240H460V380Q460 500 340 500H260Q140 500 140 380Z" fill="${K}"/><path d="M460 280q90 -6 84 70t-100 74" fill="none" stroke="${K}" stroke-width="26"/><ellipse cx="300" cy="548" rx="240" ry="26" fill="${K}"/><g fill="${W}"><path d="M300 286a58 54 0 0 1 58 54q0 28 -22 40v28h-72v-28q-22 -12 -22 -40a58 54 0 0 1 58 -54z"/><path d="M226 424l148 44M374 424l-148 44" stroke="${W}" stroke-width="15" stroke-linecap="round"/></g><g fill="${K}"><circle cx="278" cy="342" r="15"/><circle cx="322" cy="342" r="15"/><path d="M293 372l7 -14l7 14zM282 408v-16M300 408v-16M318 408v-16" stroke="${K}" stroke-width="5"/></g>`,
- nado:()=>`<g transform="translate(110 60) scale(.72)">${fort(110,240)}</g>${waves(330,2)}<g class="swim"><circle cx="330" cy="418" r="42" fill="${K}"/><path d="M284 402q46 -46 94 0l28 4q-60 18 -150 4z" fill="${K}" stroke="${W}" stroke-width="4"/><path d="M330 436q20 16 44 2" stroke="${W}" stroke-width="7" fill="none"/><circle cx="348" cy="416" r="5" fill="${W}"/><path d="M290 470q-40 -120 -96 -44" fill="none" stroke="${K}" stroke-width="24" stroke-linecap="round"/><path d="M370 470q50 -100 104 -20" fill="none" stroke="${K}" stroke-width="24" stroke-linecap="round"/></g>${waves(474,4)}`,
- carne:()=>`<path d="M40 130H560" stroke="${K}" stroke-width="16"/><path d="M70 90V560M530 90V560" stroke="${K}" stroke-width="22"/>${[[110,240],[210,300],[312,220],[410,280]].map(([x,h],i)=>`<g class="sway" style="animation-delay:${-i*.6}s;transform-origin:${x+40}px 130px"><path d="M${x} 126H${x+82}L${x+88} ${126+h*.6}Q${x+70} ${130+h} ${x+44} ${126+h}Q${x+4} ${120+h*.9} ${x-6} ${126+h*.5}Z" fill="${K}"/><path d="M${x+20} 156V${100+h*.8}M${x+42} 150V${106+h*.9}M${x+64} 156V${90+h*.75}" stroke="${W}" stroke-width="6" stroke-linecap="round"/></g>`).join('')}<path d="M10 560H590" stroke="${K}" stroke-width="16"/>`,
+ navio:()=>`${vento(70)}<circle cx="500" cy="100" r="50" fill="${W}" stroke="${K}" stroke-width="8"/><g class="bob"><path d="M430 420V150" stroke="${K}" stroke-width="13"/><path d="M420 168Q318 250 420 372Z" fill="${W}" stroke="${K}" stroke-width="9" stroke-linejoin="round"/><path d="M430 150l60 18l-60 20z" fill="${K}"/>${bento(230,284,.92)}<path d="M126 418H334M130 446H330" stroke="${W}" stroke-width="9" stroke-dasharray="20 8"/><path d="M70 400H550L486 500H136Z" fill="${K}"/><path d="M104 430H520" stroke="${W}" stroke-width="7"/></g>${waves(490,5)}`,
+ forte:()=>`<path d="M60 500L84 130H516L540 500Z" fill="${K}"/><path d="M66 140V70H142V104H206V70H282V104H318V70H394V104H458V70H534V140Z" fill="${K}"/><path d="M160 420V290Q160 176 300 176T440 290V420Z" fill="${W}"/><clipPath id="jan"><path d="M160 420V290Q160 176 300 176T440 290V420Z"/></clipPath><g clip-path="url(#jan)">${bento(300,318,.96)}</g><path d="M206 212V420M268 180V420M332 180V420M394 212V420" stroke="${K}" stroke-width="15"/><path d="M148 424H452" stroke="${W}" stroke-width="12"/><g class="steam" fill="${W}"><path d="M112 200q18 30 0 38q-18 -8 0 -38zM486 260q18 30 0 38q-18 -8 0 -38zM118 340q18 30 0 38q-18 -8 0 -38z"/></g><path d="M96 462H506" stroke="${W}" stroke-width="7" stroke-dasharray="34 14"/>${waves(500,5)}`,
+ cafe:()=>`${bento(400,250,1.18,-9)}<path d="M20 500H600V530H20Z" fill="${K}"/><g transform="translate(-40 210) scale(.6)"><g class="steam" fill="none" stroke="${K}" stroke-width="15" stroke-linecap="round"><path d="M230 200q-34 -40 0 -76t0 -76"/><path d="M300 200q-34 -40 0 -76t0 -76"/><path d="M370 200q-34 -40 0 -76t0 -76"/></g><path d="M460 280q90 -6 84 70t-100 74" fill="none" stroke="${W}" stroke-width="46"/><path d="M140 240H460V380Q460 500 340 500H260Q140 500 140 380Z" fill="${K}" stroke="${W}" stroke-width="12"/><path d="M460 280q90 -6 84 70t-100 74" fill="none" stroke="${K}" stroke-width="26"/><g fill="${W}"><path d="M300 286a58 54 0 0 1 58 54q0 28 -22 40v28h-72v-28q-22 -12 -22 -40a58 54 0 0 1 58 -54z"/><path d="M226 424l148 44M374 424l-148 44" stroke="${W}" stroke-width="15" stroke-linecap="round"/></g><g fill="${K}"><circle cx="278" cy="342" r="15"/><circle cx="322" cy="342" r="15"/><path d="M293 372l7 -14l7 14zM282 408v-16M300 408v-16M318 408v-16" stroke="${K}" stroke-width="5"/></g></g>`,
+ nado:()=>`<g transform="translate(20 30) scale(.62)">${fort(220,250)}</g>${ship(500,206,.62)}${waves(236,2)}<g class="swim"><path d="M168 440q-60 -120 -120 -20" fill="none" stroke="${K}" stroke-width="32" stroke-linecap="round"/><path d="M340 440q70 -110 130 -10" fill="none" stroke="${K}" stroke-width="32" stroke-linecap="round"/>${bento(254,376,1.02,8,0)}</g>${waves(470,5)}`,
+ carne:()=>`<g class="bob"><path d="M96 440V110M504 440V110" stroke="${K}" stroke-width="16"/><path d="M96 128H504" stroke="${K}" stroke-width="10"/>${[[112,150],[176,196],[366,186],[432,150]].map(([x,h],i)=>`<g class="sway" style="animation-delay:${-i*.6}s;transform-origin:${x+28}px 130px"><path d="M${x} 126H${x+56}L${x+60} ${126+h*.6}Q${x+48} ${130+h} ${x+30} ${126+h}Q${x+2} ${120+h*.9} ${x-4} ${126+h*.5}Z" fill="${K}"/><path d="M${x+18} 150V${106+h*.8}M${x+38} 150V${100+h*.78}" stroke="${W}" stroke-width="5" stroke-linecap="round"/></g>`).join('')}${bento(302,352,.98,9,0)}<path d="M40 430H560L494 530H106Z" fill="${K}"/><path d="M76 462H528" stroke="${W}" stroke-width="7"/></g>${waves(522,4)}`,
+ oxum:()=>`<g class="bob"><path d="M282 380H318V500H282Z" fill="${K}"/><circle cx="300" cy="226" r="176" fill="${K}"/>${Array.from({length:16},(_,i)=>`<circle cx="${(300+158*Math.cos(i*Math.PI/8)).toFixed(0)}" cy="${(226+158*Math.sin(i*Math.PI/8)).toFixed(0)}" r="13" fill="#f7cf3d"/>`).join('')}<circle cx="300" cy="226" r="126" fill="#f7cf3d"/><circle cx="300" cy="226" r="104" fill="${W}" stroke="${K}" stroke-width="8"/><path d="M240 254L300 170M290 286L360 190" stroke="${K}" stroke-width="9" stroke-linecap="round"/></g>${waves(504,5)}`,
  mapaIda:()=>mapa(false), mapaVolta:()=>mapa(true),
  maos:()=>`<g fill="${K}">${[[150,1],[450,-1]].map(([x,d])=>`<g transform="translate(${x} 0) scale(${d} 1)"><path d="M-60 620V360Q-60 300 -30 290L40 262V220Q40 200 58 200T76 220V170Q76 150 94 150T112 170V160Q112 142 128 142T144 160V190Q144 176 158 176T172 192V320Q172 400 90 430V620Z"/><path d="M-70 520H100" stroke="${W}" stroke-width="22"/><path d="M-70 520H100" stroke="${K}" stroke-width="8" stroke-dasharray="18 10"/></g>`).join('')}</g><path d="M96 520Q300 610 504 520" fill="none" stroke="${K}" stroke-width="18" stroke-dasharray="34 14"/>`,
  pao:()=>`${[[300,190,-14],[250,340,8],[350,480,-6]].map(([x,y,r],i)=>`<g transform="translate(${x} ${y}) rotate(${r})"><g class="bob" style="animation-delay:${-i*.7}s"><ellipse rx="196" ry="62" fill="${W}" stroke="${K}" stroke-width="13"/><path d="M-120 -8Q0 -52 124 -12Q0 16 -120 -8Z" fill="${K}"/><path d="M-140 26l24 10M-60 38l28 6M40 40l28 -4M120 28l22 -10" stroke="${K}" stroke-width="7" stroke-linecap="round"/></g></g>`).join('')}`,
@@ -2517,23 +2567,27 @@ QUIZ.forEach((q,x)=>add({k:'quiz',x,c:['rs','az','vd','lj','am'][x%5],t:`Quiz ${
 add({k:'lacre',c:'am',t:'Notas lacradas',n:'Faz suspense. Quem passou só aparece no final.'});
 if(PARES.length)add({k:'match',c:'vd',t:'Cruzamento',f:3,n:'Dá uns 3 minutos. Avança pra mostrar o gabarito e depois o pódio.'});
 BENTO.forEach((s,x)=>add({k:'bento',x,c:x%2?'az':'lj',t:'História: '+s.t,f:2,n:s.n}));
-add({k:'musica',c:'rs',t:'Traduz essa',f:4,n:'Se souber cantar, canta. Eles reescrevem em baianês, votam, e no fim tem a surpresa do Caetano.'});
-VIRADA.forEach((s,x)=>add({k:'virada',x,c:['lj','rs','br','am','vd'][x],t:'Virada: '+s.t,n:s.n}));
-MIGUE.forEach((m,x)=>add({k:'migue',x,c:['az','lj','rs'][x%3],t:`O Migué ${x+1} de ${MIGUE.length}`,f:3,n:'Cada um inventa um significado; depois votam no que parece verdade. O certo é: '+m.v}));
-REVANCHE.forEach((w,x)=>add({k:'rev',x,c:'vd',t:'Revanche: '+w,f:2,n:'Agora tu é o candidato. Diz em voz alta o que acha que significa e deixa eles julgarem.'}));
+MUSICAS.forEach((m,x)=>add({k:'musica',x,c:['rs','az','vd'][x%3],t:`Traduza a música ${x+1} de ${MUSICAS.length}`,f:4,n:(m.s?'O trecho toca sozinho na TV; aqui embaixo dá pra repetir. ':'Sem áudio: tu canta. ')+'Trecho real: '+m.l.replace(/\n/g,' / ')}));
+VIRADA.forEach((s,x)=>add({k:'virada',x,c:['lj','rs','br','az','lj','am','vd'][x%7],t:'Virada: '+s.t,n:s.n}));
+MIGUE.forEach((m,x)=>m.v&&add({k:'migue',x,c:['az','lj','rs','vd','am'][x%5],t:`O Migué ${MIGUE.slice(0,x+1).filter(z=>z.v).length} de ${MIGUE.filter(z=>z.v).length}`,f:3,n:'Cada um inventa um significado; depois votam no que parece verdade. O certo é: '+m.v}));
 add({k:'frase2',c:'am',t:'A frase, de novo',f:2,n:'Pede pra alguém traduzir em voz alta antes de avançar.'});
 add({k:'final',c:'am',t:'Formatura',n:'Cada avanço revela uma pessoa, da menor nota pra maior. O diploma cai no celular dela.'});
 }
 
 /* ---------- conteúdo editável ---------- */
 const fmt=t=>esc(t).replace(/\*([^*]+)\*/g,'<b>$1</b>'), liso=t=>String(t).replace(/\*/g,'');
-const atual=()=>JSON.parse(JSON.stringify({quiz:QUIZ,min:CONFIG.MINIMO,tempo:CONFIG.TEMPO_QUIZ,titulos:TITULOS,dip:DIP,pares:PARES,migue:MIGUE,rev:REVANCHE}));
+const atual=()=>JSON.parse(JSON.stringify({quiz:QUIZ,min:CONFIG.MINIMO,tempo:CONFIG.TEMPO_QUIZ,titulos:TITULOS,dip:DIP,pares:PARES,migue:MIGUE,mus:MUSICAS,tom:CONFIG.TOM||0,bento:BENTO.map(({t,g,b})=>({t,g,b})),v:2}));
 const ORIGINAL=atual(), ORDEM0=[...ORDEM_B]; let cfgS;
 function aplica(txt){
   if(txt===cfgS)return; cfgS=txt; let c={};try{c=JSON.parse(txt||'{}')}catch(e){}
-  c={...JSON.parse(JSON.stringify(ORIGINAL)),...c};
+  const O=JSON.parse(JSON.stringify(ORIGINAL));
+  if(txt&&!c.v){ // edições salvas na versão anterior: junta as novidades
+    if(c.quiz)c.quiz=[...c.quiz,...O.quiz.slice(-QUIZ_NOVAS).filter(q=>!c.quiz.some(z=>z.q===q.q))].slice(0,15);
+    if(c.migue)c.migue=[...c.migue,...O.migue.slice(3).filter(m=>!c.migue.some(z=>z.w.toLowerCase()===m.w.toLowerCase()))].slice(0,6);
+  }
+  c={...O,...c};
   const troca=(a,b)=>a.splice(0,a.length,...b);
-  troca(QUIZ,c.quiz);troca(TITULOS,c.titulos);troca(PARES,c.pares);troca(MIGUE,c.migue);troca(REVANCHE,c.rev);
+  troca(QUIZ,c.quiz);troca(TITULOS,c.titulos);troca(PARES,c.pares);troca(MIGUE,c.migue);troca(MUSICAS,c.mus);CONFIG.TOM=c.tom;c.bento.forEach((s,i)=>Object.assign(BENTO[i],s));
   CONFIG.MINIMO=c.min;CONFIG.TEMPO_QUIZ=c.tempo;Object.assign(DIP,c.dip);
   troca(ORDEM_B,ORDEM0.filter(g=>g<PARES.length));roteiro();
 }
@@ -2547,15 +2601,15 @@ function makeStore(){
   if(!local){
     firebase.initializeApp({databaseURL:P.get('db')||CONFIG.FIREBASE});
     const db=firebase.database(),ref=db.ref('salas/'+SALA);
-    return {sub:cb=>ref.on('value',s=>{alerta('');cb(s.val())},erro),up:o=>ref.update(o).catch(e=>{erro(e);return false}),conn:cb=>db.ref('.info/connected').on('value',s=>cb(!!s.val()))};
+    return {sub:cb=>ref.on('value',s=>{alerta('');cb(s.val())},erro),up:o=>ref.update(o).catch(e=>{erro(e);return false}),conn:cb=>db.ref('.info/connected').on('value',s=>cb(!!s.val())),somSet:(i,d)=>db.ref('salas/'+SALA+'-som/m'+i).set(d).then(()=>true).catch(e=>{erro(e);return false}),somGet:i=>db.ref('salas/'+SALA+'-som/m'+i).once('value').then(s=>s.val())};
   }
   const key='gau_'+SALA,bc=new BroadcastChannel(key),cbs=[],read=()=>JSON.parse(LS.get(key)||'{}'),emit=()=>cbs.forEach(f=>f(read()));
   bc.onmessage=emit;
-  return {sub:cb=>{cbs.push(cb);setTimeout(emit)},up:async o=>{const t=read();for(const[k,v]of Object.entries(o))setPath(t,k,v);LS.set(key,JSON.stringify(t));bc.postMessage(1);emit()},conn:cb=>cb(true)};
+  return {sub:cb=>{cbs.push(cb);setTimeout(emit)},up:async o=>{const t=read();for(const[k,v]of Object.entries(o))setPath(t,k,v);LS.set(key,JSON.stringify(t));bc.postMessage(1);emit()},conn:cb=>cb(true),somSet:async(i,d)=>{LS.set(key+'-m'+i,d);return true},somGet:async i=>LS.get(key+'-m'+i)};
 }
 function alerta(h){let e=$('.alerta');if(!h){e&&e.remove();return}if(!e){e=document.createElement('div');e.className='alerta';e.setAttribute('role','alert');document.body.append(e)}e.innerHTML=h}
 function erro(e){alerta(/permission/i.test(e.code+e.message)?'<b>O Firebase recusou o acesso.</b> As regras de teste venceram. Publica as regras novas em Realtime Database, aba Regras, e recarrega.':'<b>Sem conexão com o banco.</b> '+esc(e.message))}
-const norm=v=>{v=v||{};aplica(v.cfg||'');const st=v.st||{};const i=Math.min(Math.max(0,st.i|0),S.length-1);return{st:{i,p:st.p|0,t:st.t||0},pl:v.pl||{},a:v.a||{}}};
+const norm=v=>{v=v||{};aplica(v.cfg||'');const st=v.st||{};const i=Math.min(Math.max(0,st.i|0),S.length-1);return{st:{i,p:st.p|0,t:st.t||0},pl:v.pl||{},a:v.a||{},play:v.play||0}};
 const ans=k=>R.a[k]||{};
 const ids=()=>Object.keys(R.pl).sort((a,b)=>(R.pl[a].t||0)-(R.pl[b].t||0));
 const nome=id=>esc(R.pl[id]?.n||'?');
@@ -2566,7 +2620,7 @@ const nota=id=>QUIZ.reduce((s,q,x)=>s+(ans('q'+x)[id]===q.certa?1:0),0);
 const cruz=id=>{const m=ans('match')[id];return m?PARES.reduce((s,_,g)=>s+(m[g]===g?1:0),0):0};
 const votos=(k,alvo)=>Object.entries(ans(k)).filter(([id,v])=>R.pl[id]&&v===alvo).map(([id])=>id);
 const migPts=id=>MIGUE.reduce((s,_,x)=>s+(ans('mv'+x)[id]==='v'?2:0)+votos('mv'+x,id).length,0);
-const poeta=id=>votos('sv',id).length;
+const poeta=id=>MUSICAS.reduce((s,_,x)=>s+votos('sv'+x,id).length,0);
 const titulo=n=>(TITULOS.filter(t=>n>=t[0]).pop()||TITULOS[0])[1];
 const tops=f=>{const m=Math.max(0,...ids().map(f));return m?ids().filter(i=>f(i)===m):[]};
 const HON=()=>[[DIP.hon[0],cruz],[DIP.hon[1],migPts],[DIP.hon[2],poeta]];
@@ -2582,7 +2636,7 @@ const ir=(i,p=0)=>store.up({st:{i,p,t:Date.now()}});
 const prox=()=>{const{i,p}=R.st;if(p+1<fases(i))ir(i,p+1);else if(i+1<S.length)ir(i+1)};
 const volta=()=>{const{i,p}=R.st;if(p>0)ir(i,p-1);else if(i>0)ir(i-1,fases(i-1)-1)};
 // chave das respostas esperadas agora
-function espera(){const s=step(),p=R.st.p;return s.k==='quiz'&&p===0?'q'+s.x:s.k==='match'&&p===0?'match':s.k==='musica'&&p===0?'sw':s.k==='musica'&&p===1?'sv':s.k==='migue'&&p===0?'mw'+s.x:s.k==='migue'&&p===1?'mv'+s.x:s.k==='rev'&&p===0?'rv'+s.x:null}
+function espera(){const s=step(),p=R.st.p;return s.k==='quiz'&&p===0?'q'+s.x:s.k==='match'&&p===0?'match':s.k==='musica'&&p===0?'sw'+s.x:s.k==='musica'&&p===1?'sv'+s.x:s.k==='migue'&&p===0?'mw'+s.x:s.k==='migue'&&p===1?'mv'+s.x:s.k==='rev'&&p===0?'rv'+s.x:null}
 const feitos=k=>ids().filter(i=>ans(k)[i]!==undefined).length;
 
 /* ---------- som ---------- */
@@ -2591,14 +2645,15 @@ let AC;const som=(f,d=.12,t='triangle',v=.15,q=0)=>{try{AC=AC||new(window.AudioC
 /* =================== TV =================== */
 const base=()=>location.origin+location.pathname, link=()=>base()+(SALA!==CONFIG.SALA?'?sala='+SALA:'');
 function qr(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR Code para entrar"><path d="${d}"/></svg>`}
-const cena=(s,txt)=>`<div class="split"><div class="stack in"><h2>${s.t}</h2>${txt}</div><div>${s.img?art(s.img):`<p class="big" style="font-size:15rem;text-align:center">${s.num}</p>`}</div></div>`;
+const tam=t=>/\n/.test(t)?'2.35rem;white-space:pre-line':t.length>235?'2.35rem':t.length>175?'2.55rem':'2.7rem';
+const cena=(s,txt)=>`<div class="split"><div class="stack in"><h2>${esc(s.t)}</h2>${txt}</div><div>${s.img?art(s.img):`<p class="big" style="font-size:${s.num.length>4?12:14}rem;text-align:center;white-space:nowrap">${s.num}</p>`}</div></div>`;
 const L='ABCDEFGHIJ';
 function tvHTML(){
   const s=step(),p=R.st.p,x=s.x;
   const cont=`<span class="count" id="cnt"></span>`;
   switch(s.k){
-  case'lobby':return`<div class="split"><div class="stack"><h1>Exame de Gauchês para Baianos</h1><p>Aponta a câmera, bota teu nome e te prepara, vivente.</p><div class="names" id="nomes"></div></div><div style="justify-self:center" class="stack"><div class="qr">${qr(link())}</div><p style="font-size:1.6rem;max-width:27rem;overflow-wrap:anywhere">${esc(link().replace(/^https?:\/\//,''))}</p></div></div>`;
-  case'capa':return`<div class="split"><div class="stack in"><h1>Silêncio na sala de prova</h1><p>São ${QUIZ.length} questões. Com ${CONFIG.MINIMO} acertos tu viras gaúcho. Com menos, tu és só mais um turista tirando foto em Gramado.</p><p>É proibido colar, chorar e pedir música do Raça Negra.</p></div><div>${art('capincho')}</div></div>`;
+  case'lobby':return`<div class="split"><div class="stack"><h1>Exame de Gauchês para Baianos</h1><p>Aponta a câmera, bota teu nome e te prepara, vivente.</p><div class="names" id="nomes"></div></div><div style="justify-self:center" class="stack"><div class="qr">${qr(link())}</div></div></div>`;
+  case'capa':return`<div class="split"><div class="stack in"><h1>Silêncio na sala de prova</h1><p>São ${QUIZ.length} questões. Com ${CONFIG.MINIMO} acertos tu viras gaúcho. Com menos, tu és só mais um turista tirando foto em Gramado.</p><p>É proibido colar, chorar e pedir ajuda ao Negrinho do Pastoreio.</p><p style="font-size:1.6rem">(figura do folclore brasileiro, muito famosa no Rio Grande do Sul)</p></div><div>${art('capincho')}</div></div>`;
   case'frase':return`<div class="stack in" style="flex:1;justify-content:center"><h1 style="font-size:5.5rem;line-height:1.14">“${FRASE.g}”</h1><p>Entendeu? Não? Então presta atenção na prova.</p></div>`;
   case'frase2':return`<div class="stack in" style="flex:1;justify-content:center;gap:3.4rem"><h1 style="font-size:4.3rem;line-height:1.16">“${FRASE.g}”</h1>${p?`<p class="in" style="font-size:3.1rem;font-weight:680">${FRASE.b}</p>`:'<p>E agora, entendeu?</p>'}</div>`;
   case'quiz':{const q=QUIZ[x],a=ans('q'+x);return`<div class="quiz"><div class="row"><span class="count">Questão ${x+1} de ${QUIZ.length}</span>${p?'':cont}</div><h2>${fmt(q.q)}</h2><div class="opts">${q.o.map((o,j)=>`<div class="opt ${p?(j===q.certa?'yes':'no'):''}"><span class="big">${L[j]}</span><span>${fmt(o)}</span>${p?`<small>${votos('q'+x,j).map(nome).join(', ')}</small>`:''}</div>`).join('')}</div>${p?`<p class="in" style="font-size:2.5rem;font-weight:650">${fmt(q.x)}</p>`:`<div class="bar"><i id="barra"></i></div>`}</div>`}
@@ -2606,19 +2661,17 @@ function tvHTML(){
   case'match':{
     if(p===2){const r=ids().sort((a,b)=>cruz(b)-cruz(a)),m=cruz(r[0]);return`<div class="stack in" style="align-items:stretch;flex:1"><h2>Pódio do cruzamento</h2><div class="lista">${r.map(i=>`<div class="${m&&cruz(i)===m?'win':''}"><span>${nome(i)}</span><span class="q">${m&&cruz(i)===m?esc(DIP.hon[0])+' · ':''}${cruz(i)} de ${PARES.length}</span></div>`).join('')}</div></div>`}
     return`<div class="quiz" style="gap:1.6rem"><div class="row"><h2 style="font-family:'Alfa Slab One';font-size:3.3rem;font-weight:400">Qual é qual?</h2>${p?'':cont}</div><div class="two"><ol id="cg">${PARES.map((q,j)=>`<li class="k">${j+1}. ${esc(q.g)}</li>`).join('')}</ol><svg id="lin" preserveAspectRatio="none"></svg><ol id="cb">${ORDEM_B.map((g,j)=>`<li>${L[j]}. ${esc(PARES[g].b)}</li>`).join('')}</ol></div></div>`}
-  case'bento':{const b=BENTO[x];return cena(b,p?`<p style="opacity:.62;font-size:1.8rem">${b.g}</p><p class="in" style="font-size:2.7rem;font-weight:680">${b.b}</p>`:`<p style="font-size:2.7rem;font-weight:650">${b.g}</p>`)}
+  case'bento':{const b=BENTO[x];return cena(b,p?`<p style="opacity:.7;font-size:1.6rem">${esc(b.g).replace(/\n/g,' / ')}</p><p class="in" style="font-size:${tam(b.b)};font-weight:680">${esc(b.b)}</p>`:`<p style="font-size:${tam(b.g)};font-weight:650">${esc(b.g)}</p>`)}
   case'virada':return cena(VIRADA[x],`<p style="font-size:2.7rem;font-weight:650">${VIRADA[x].b}</p>`);
   case'musica':{
-    const w=ids().filter(i=>ans('sw')[i]);
-    if(p===0)return`<div class="quiz"><div class="row"><span class="count">${MUSICA.titulo}, ${MUSICA.sub}</span>${cont}</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:3rem"><div class="verso in">${MUSICA.v.join('<br>')}</div><h2 style="font-family:'Alfa Slab One';font-weight:400">Agora canta isso em baianês. Escreve no celular.</h2></div></div>`;
-    if(p===3)return`<div class="stack in" style="flex:1;justify-content:center"><h1 style="font-size:5.4rem">Música gaúcha?</h1><p style="font-size:3.2rem;font-weight:650;max-width:76rem">${MUSICA.fecho}</p></div>`;
-    const m=Math.max(1,...w.map(poeta));
-    return`<div class="quiz"><div class="row"><h2 style="font-family:'Alfa Slab One';font-weight:400">${p===1?'Qual ficou melhor?':'O poeta da noite'}</h2>${p===1?cont:''}</div><div class="cards">${w.map((i,j)=>`<div class="card ${p===2&&poeta(i)===m?'win':''}"><span>${L[j]?`<span class="big">${L[j]}</span> `:''}${esc(ans('sw')[i])}</span>${p===2?`<b>${nome(i)} · ${poeta(i)} voto${poeta(i)===1?'':'s'}</b>`:''}</div>`).join('')||'<p>Ninguém escreveu nada. Que vergonha.</p>'}</div></div>`}
+    const M=MUSICAS[x],k='sw'+x,w=ids().filter(i=>ans(k)[i]),nv=i=>votos('sv'+x,i).length,m=Math.max(1,...w.map(nv));
+    if(p===0)return`<div class="stack in" style="flex:1;justify-content:center"><div class="row" style="width:100%"><span class="count">Traduza a música, ${x+1} de ${MUSICAS.length}</span>${cont}</div><h1 style="font-size:8.4rem">${M.s?'Escuta aí, vivente':'Silêncio, que o gaúcho vai cantar'}</h1>${M.s?`<div class="eq2" id="eq">${'<i></i>'.repeat(24)}</div>`:''}<p style="font-size:2.7rem;max-width:76rem">O que foi que esse homem disse? Escreve no celular a tua tradução.</p></div>`;
+    if(p===3){const v=w.filter(i=>nv(i)===m)[0];return`<div class="quiz"><div class="row"><h2 style="font-family:'Alfa Slab One';font-weight:400">${esc(M.t)}</h2><span class="count">${esc(M.a)}</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.6rem"><div class="verso in" style="white-space:pre-line;${M.l.length>190?'font-size:2.5rem':''}">${esc(M.l)}</div>${v?`<p style="font-size:2rem"><b>${nome(v)} entendeu:</b> ${esc(ans(k)[v])}</p>`:''}${M.d?`<p class="late" style="font-size:2.3rem;font-weight:680">${esc(M.d)}</p>`:''}</div></div>`}
+    return`<div class="quiz"><div class="row"><h2 style="font-family:'Alfa Slab One';font-weight:400">${p===1?'Qual faz mais sentido?':'A mais votada'}</h2>${p===1?cont:''}</div><div class="cards">${w.map((i,j)=>`<div class="card ${p===2&&nv(i)===m?'win':''}"><span>${L[j]?`<span class="big">${L[j]}</span> `:''}${esc(ans(k)[i])}</span>${p===2?`<b>${nome(i)} · ${nv(i)} voto${nv(i)===1?'':'s'}</b>`:''}</div>`).join('')||'<p>Ninguém escreveu nada. Que vergonha.</p>'}</div></div>`}
   case'migue':{
     const m=MIGUE[x];
-    if(p===0)return`<div class="stack in" style="flex:1;justify-content:center"><div class="row" style="width:100%"><span class="count">O Migué, rodada ${x+1} de ${MIGUE.length}</span>${cont}</div><h1 style="font-size:12rem">${esc(m.w)}</h1><p style="font-size:2.7rem;max-width:72rem">Inventa um significado que pareça verdade. Quem cair no teu migué te dá 1 ponto. Achar o certo vale 2.</p></div>`;
+    if(p===0)return`<div class="stack in" style="flex:1;justify-content:center"><div class="row" style="width:100%"><span class="count">${esc(s.t)}</span>${cont}</div><h1 style="font-size:12rem">${esc(m.w)}</h1><p style="font-size:2.7rem;max-width:72rem">Inventa um significado que pareça verdade. Quem cair no teu migué te dá 1 ponto. Achar o certo vale 2.</p></div>`;
     return`<div class="quiz" style="gap:1.5rem"><div class="row"><h2 style="font-family:'Alfa Slab One';font-size:3.8rem;font-weight:400">${esc(m.w)} ${p===1?'é…':''}</h2>${p===1?cont:''}</div><div class="lista">${opcoes(x).map((o,j)=>{const v=votos('mv'+x,o.id);return`<div class="${p===2&&o.id==='v'?'win':''}"><span class="big">${L[j]}</span><span>${esc(o.t)}</span>${p===2?`<span class="q">${o.id==='v'?'A verdade':'Migué de '+nome(o.id)}${v.length?` · ${o.id==='v'?'acertou':'enganou'}: ${v.map(nome).join(', ')}`:''}</span>`:''}</div>`}).join('')}</div></div>`}
-  case'rev':{const s1=votos('rv'+x,1),n=votos('rv'+x,0);return`<div class="stack in" style="flex:1;justify-content:center"><div class="row" style="width:100%"><span class="count">Revanche: agora o gaúcho faz a prova</span>${p?'':cont}</div><h1 style="font-size:10rem">${esc(REVANCHE[x])}</h1>${p?`<div class="row" style="gap:5rem"><span class="stamp ${s1.length>n.length?'ok':''}" style="font-size:7rem">${s1.length>n.length?'Passou':'Reprovou'}</span><p style="font-size:2.7rem">${s1.length} a favor, ${n.length} contra</p></div>`:'<p style="font-size:2.7rem">Ele explica em voz alta. Vocês julgam no celular.</p>'}</div>`}
   case'final':{
     const o=ordemFinal();
     if(p<o.length){const i=o[p],n=nota(i),ok=n>=CONFIG.MINIMO,h=honras(i);return`<div class="split" style="grid-template-columns:1.5fr 1fr"><div class="stack"><span class="count">Formatura, ${p+1} de ${o.length}</span><h1 style="font-size:8rem;overflow-wrap:anywhere">${nome(i)}</h1><div class="late"><p style="font-size:4rem;font-weight:700">${esc(titulo(n))}</p></div>${h.length?`<div class="hon late">${h.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div><div style="text-align:center"><p class="big" style="font-size:11rem">${n}<span style="font-size:4rem"> / ${QUIZ.length}</span></p><span class="stamp hit ${ok?'ok':''}" style="font-size:4.4rem">${ok?'Aprovado':'Reprovado'}</span></div></div>`}
@@ -2626,16 +2679,22 @@ function tvHTML(){
     return`<div class="stack in" style="align-items:stretch;flex:1;gap:2.2rem"><h1 style="font-size:5rem">Resultado oficial</h1><div class="ed">${col('Aprovados',rv.filter(i=>nota(i)>=CONFIG.MINIMO))}${col('Reprovados',rv.filter(i=>nota(i)<CONFIG.MINIMO))}</div><div class="hon">${HON().map(([t,f])=>{const w=tops(f);return w.length?`<span><b>${esc(t)}:</b> ${w.map(nome).join(', ')}</span>`:''}).join('')}</div></div>`}
   }
 }
-let tvKey='',t0=0,raf=0,indo='';
+let tvKey='',t0=0,raf=0,indo='',ultPlay=null,tocando=null,toque=false;const SOM={};
+const somURL=async x=>{const s=MUSICAS[x]?.s;if(!s)return null;if(SOM[x]?.s!==s){const d=await store.somGet(x);if(!d)return null;SOM[x]={s,d}}return SOM[x].d};
+const para=()=>{if(tocando){tocando.pause();tocando=null}$('#eq')?.classList.remove('on')};
+async function toca(x){para();const k=tvKey,d=await somURL(x);if(!d||k!==tvKey)return;const a=tocando=new Audio(d);a.onended=()=>$('#eq')?.classList.remove('on');try{await a.play();toque=true;avisaSom();$('#eq')?.classList.add('on')}catch(e){alerta('O navegador bloqueou o som. Clica uma vez na tela da TV e aperta <b>Tocar de novo</b> no controle.')}}
+function avisaSom(){let e=$('#avs');if(toque||!['lobby','musica'].includes(step().k)){e&&e.remove();return}if(!e&&step().k==='lobby'){e=document.createElement('button');e.id='avs';e.textContent='Clica aqui pra ligar o som';document.body.append(e)}}
 function tvRender(){
   const s=step(),{i,p}=R.st,k=i+'.'+p+'.'+hash(cfgS||''),h=tvHTML();
   document.body.style.background=COR[s.c];
   const novo=k!==tvKey; if(novo||(p>0&&h!==$('#tv')._h)||(['lacre','final'].includes(s.k)&&h!==$('#tv')._h)){$('#tv').innerHTML=h;$('#tv')._h=h;if(s.k==='match'&&p===1)linhas()}
-  if(novo){tvKey=k;t0=performance.now();indo='';clearInterval(raf);
+  if(novo){tvKey=k;para();if(s.k==='musica'&&(p===0||p===3))toca(s.x);t0=performance.now();indo='';clearInterval(raf);
     if(s.k==='quiz'&&p===0){let u=99;raf=setInterval(()=>{const r=CONFIG.TEMPO_QUIZ-(performance.now()-t0)/1000,b=$('#barra');if(b)b.style.transform=`scaleX(${Math.max(0,r/CONFIG.TEMPO_QUIZ)})`;const c=Math.ceil(r);if(c<=5&&c>0&&c<u){som(700,.08,'square',.06)}u=c;if(r<=0)revela(k)},100)}
     if(s.k==='quiz'&&p===1){som(523);som(784,.25,'triangle',.15,.12)}
     if(s.k==='final'&&p<ids().length){for(let j=0;j<12;j++)som(140+j*8,.09,'triangle',.1,j*.14);som(70,.4,'square',.3,1.85)}
   }
+  if(ultPlay===null)ultPlay=R.play;else if(R.play!==ultPlay){ultPlay=R.play;if(s.k==='musica')toca(s.x)}
+  MUSICAS.forEach((_,z)=>{if(!SOM[z]||SOM[z].s!==MUSICAS[z].s){if(MUSICAS[z].s&&s.k!=='musica'&&!SOM['c'+z+MUSICAS[z].s]){SOM['c'+z+MUSICAS[z].s]=1;somURL(z)}}});avisaSom();
   const n=$('#nomes');if(n){const l=ids();const hh=l.map(z=>`<span>${nome(z)}</span>`).join('');if(n._h!==hh){n.innerHTML=hh;n._h=hh}}
   const e=espera(),c=$('#cnt');if(e){const f=feitos(e),t=ids().length;if(c)c.textContent=`${f} de ${t} responderam`;if(s.k==='quiz'&&t&&f>=t&&indo!==k){indo=k;setTimeout(()=>revela(k),900)}}
 }
@@ -2662,13 +2721,12 @@ function celHTML(){
     else b=olha(`${cruz(ME)} de ${PARES.length} certas`,cruz(ME)>=8?'Tu tem parente em Pelotas, não é possível.':cruz(ME)>=5?'Dá pra pedir um pão sem passar vergonha.':'Melhor levar um tradutor.')}
   else if(s.k==='musica'&&p===0||s.k==='migue'&&p===0){
     const mus=s.k==='musica',k=e;
-    b=my?olha('Entregue',`“${esc(my)}”`):`<div class="q">${mus?MUSICA.v.join('<br>'):`O que é <b>${esc(MIGUE[x].w)}</b>?`}</div><form id="ft"><label for="tx">${mus?'Tua versão em baianês':'Teu migué, bem convincente'}</label><textarea id="tx" maxlength="${mus?170:70}" required>${esc(rasc[k]||'')}</textarea><div style="height:12px"></div><button class="btn go">Entregar</button></form>`}
-  else if(s.k==='musica'&&p===1){const w=ids().filter(i=>ans('sw')[i]);
-    b=my?olha('Voto computado'):`<h2>Vota na melhor</h2>${w.map((i,j)=>i===ME?'':`<button class="btn" data-v="${i}">${L[j]||''}. ${esc(ans('sw')[i])}</button>`).join('')}`}
+    b=my?olha('Entregue',`“${esc(my)}”`):`<div class="q">${mus?'Escuta a TV. O que essa música tá dizendo?':`O que é <b>${esc(MIGUE[x].w)}</b>?`}</div><form id="ft"><label for="tx">${mus?'Tua tradução, em baianês ou no que der':'Teu migué, bem convincente'}</label><textarea id="tx" maxlength="${mus?170:70}" required>${esc(rasc[k]||'')}</textarea><div style="height:12px"></div><button class="btn go">Entregar</button></form>`}
+  else if(s.k==='musica'&&p===1){const w=ids().filter(i=>ans('sw'+x)[i]);
+    b=my?olha('Voto computado'):`<h2>Qual faz mais sentido?</h2>${w.map((i,j)=>i===ME?'':`<button class="btn" data-v="${i}">${L[j]||''}. ${esc(ans('sw'+x)[i])}</button>`).join('')}`}
   else if(s.k==='migue'&&p===1)
     b=my?olha('Voto computado','Vamos ver quem caiu.'):`<h2>${esc(MIGUE[x].w)} é…</h2>${opcoes(x).map((o,j)=>o.id===ME?'':`<button class="btn" data-v="${o.id}">${L[j]}. ${esc(o.t)}</button>`).join('')}`;
   else if(s.k==='migue')b=olha(ans('mv'+x)[ME]==='v'?'Acertou o verdadeiro!':ans('mv'+x)[ME]?`Caiu no migué de ${nome(ans('mv'+x)[ME])}`:'Não votou',`${votos('mv'+x,ME).length} caíram no teu. Total no Migué: ${migPts(ME)} pontos.`);
-  else if(s.k==='rev')b=p===0?(my!==undefined?olha('Voto computado'):`<h2>${esc(REVANCHE[x])}</h2><p>O gaúcho explicou direito?</p><button class="btn go" data-n="1">Passou</button><button class="btn" data-n="0">Reprovou, lá ele</button>`):olha('Olha pra TV');
   else if(s.k==='final'){const k=ordemFinal().indexOf(ME);b=p>=k&&k>=0?`<h2>${nota(ME)>=CONFIG.MINIMO?'Parabéns, gaúcho':'Não foi dessa vez'}</h2><img class="dip" id="dip" alt="Diploma de ${nome(ME)}: ${nota(ME)} de ${QUIZ.length}, ${esc(titulo(nota(ME)))}"><button class="btn go" id="bx">Salvar ou compartilhar</button><p>Se o botão não funcionar, segura o dedo na imagem.</p>`:olha('Já vem o teu','Fica de olho na TV.')}
   else if(s.k==='lobby')b=`<div class="mid">${art('capincho')}<h2>Inscrição feita</h2><p>Quando a prova começar, este celular vira tua folha de respostas.</p></div>`;
   else b=olha('Olha pra TV',s.k==='lacre'?`Tu fez ${nota(ME)} de ${QUIZ.length}. Fica quieto até a formatura.`:'');
@@ -2678,7 +2736,7 @@ function ctrlHTML(){
   if(LS.get('gau_pin')!==CONFIG.PIN)return pinHTML();
   const{i,p}=R.st,s=step(),e=espera(),ult=i===S.length-1&&p>=fases(i)-1;
   const pf=p+1<fases(i)?'próxima parte':i+1<S.length?S[i+1].t:'fim';
-  return`<header><span>Controle</span><span>${i+1} de ${S.length}</span></header><h2>${esc(s.t)}${fases(i)>1?` (${p+1}/${fases(i)})`:''}</h2><div class="nota"><p>${esc(liso(s.n))}</p></div>${e?`<p><b>${feitos(e)} de ${ids().length}</b> responderam${feitos(e)<ids().length?'. Falta: '+ids().filter(z=>ans(e)[z]===undefined).map(nome).join(', '):''}</p>`:''}<button class="btn go" id="px" style="min-height:96px;font-size:22px" ${ult?'disabled':''}>Avançar<br><span style="font-size:15px;font-weight:550">${ult?'Acabou a apresentação':'A seguir: '+esc(pf)}</span></button><button class="btn" id="vt" ${i+p?'':'disabled'}>Voltar</button><div><label for="pl">Pular para</label><select id="pl">${S.map((z,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1}. ${esc(z.t)}</option>`).join('')}</select></div><div><label>Candidatos (${ids().length})</label>${ids().map(z=>`<div class="pl"><span>${nome(z)}</span><button class="lnk" data-rm="${z}">Remover</button></div>`).join('')||'<p>Ninguém entrou ainda.</p>'}</div><button class="btn" id="ed">Editar perguntas e diplomas</button><button class="btn" id="zr">Zerar respostas e voltar ao início</button><button class="btn" id="zt">Zerar tudo, até os nomes</button>`;
+  return`<header><span>Controle</span><span>${i+1} de ${S.length}</span></header><h2>${esc(s.t)}${fases(i)>1?` (${p+1}/${fases(i)})`:''}</h2><div class="nota"><p>${esc(liso(s.n))}</p></div>${e?`<p><b>${feitos(e)} de ${ids().length}</b> responderam${feitos(e)<ids().length?'. Falta: '+ids().filter(z=>ans(e)[z]===undefined).map(nome).join(', '):''}</p>`:''}<button class="btn go" id="px" style="min-height:96px;font-size:22px" ${ult?'disabled':''}>Avançar<br><span style="font-size:15px;font-weight:550">${ult?'Acabou a apresentação':'A seguir: '+esc(pf)}</span></button>${s.k==='musica'&&MUSICAS[s.x].s?'<button class="btn" id="rp">Tocar de novo na TV</button>':''}<button class="btn" id="vt" ${i+p?'':'disabled'}>Voltar</button><div><label for="pl">Pular para</label><select id="pl">${S.map((z,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1}. ${esc(z.t)}</option>`).join('')}</select></div><div><label>Candidatos (${ids().length})</label>${ids().map(z=>`<div class="pl"><span>${nome(z)}</span><button class="lnk" data-rm="${z}">Remover</button></div>`).join('')||'<p>Ninguém entrou ainda.</p>'}</div><button class="btn" id="ed">Editar perguntas e diplomas</button><button class="btn" id="zr">Zerar respostas e voltar ao início</button><button class="btn" id="zt">Zerar tudo, até os nomes</button>`;
 }
 function celRender(){
   const s=step(),h=celHTML();document.body.style.background=MODO==='controle'?COR.br:COR[s.c];
@@ -2717,6 +2775,7 @@ function clique(e){
   if(t.id==='envm')return manda('match',PARES.map((_,j)=>parte.m[j]));
   if(t.id==='bx')return diploma.c.toBlob(async b=>{const f=new File([b],'diploma-gauches.png',{type:'image/png'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}});
   if(t.id==='ed'){const u=new URLSearchParams(location.search);u.set('modo','editor');location.search=u;return}
+  if(t.id==='rp')return store.up({play:Date.now()});
   if(t.id==='px')return prox(); if(t.id==='vt')return volta();
   if(d.rm&&confirm('Remover '+R.pl[d.rm].n+'?'))return store.up({['pl/'+d.rm]:null});
   if(t.id==='zr'&&confirm('Apagar todas as respostas e voltar ao início?'))return store.up({a:null,st:{i:0,p:0,t:Date.now()}});
@@ -2746,8 +2805,9 @@ function edMonta(c){
   <h3>Prêmios extras</h3><section id="ed-h">${['Quem mais acertou no cruzamento','Quem mais pontuou no Migué','Quem ganhou a tradução'].map((l,i)=>campo(l,'h',c.dip.hon[i],34)).join('')}</section>
   <h2>Quiz</h2><section id="ed-q">${c.quiz.map(qHTML).join('')}</section><button class="btn" id="qmais">Adicionar pergunta</button>
   <h2>Cruzamento</h2><p>Linha em branco não entra no jogo.</p><section id="ed-p">${slots(c.pares,10,{g:'',b:''}).map(q=>`<div class="e2">${campo('Gaúcho','g',q.g,18)}${campo('Baiano','b',q.b,18)}</div>`).join('')}</section>
-  <h2>O Migué</h2><section id="ed-m">${slots(c.migue,5,{w:'',v:''}).map(m=>`<div class="e2">${campo('Palavra','w',m.w,16)}${campo('Significado verdadeiro','v',m.v,70)}</div>`).join('')}</section>
-  <h2>Revanche</h2><p>Palavras que tu vai ter que explicar.</p><section id="ed-r">${slots(c.rev,6,'').map((w,i)=>campo('Palavra '+(i+1),'r',w,20)).join('')}</section>
+  <h2>O Migué</h2><p>Palavra sem significado fica guardada, mas não entra no jogo.</p><section id="ed-m">${slots(c.migue,6,{w:'',v:''}).map(m=>`<div class="e2">${campo('Palavra','w',m.w,16)}${campo('Significado verdadeiro','v',m.v,70)}</div>`).join('')}</section>
+  <h2>História do Bento</h2><section id="ed-b"><label>Tom da história<select id="tom">${TONS.map((t,i)=>`<option value="${i}" ${i===c.tom?'selected':''}>${t.n}</option>`).join('')}</select></label><p class="dica">Trocar o tom substitui as 5 falas em gauchês. Depois dá pra mexer em cada uma.</p>${c.bento.map((s,i)=>`<fieldset class="eq2f"><legend>Cena ${i+1}</legend>${campo('Título','t',s.t,28)}<label>Gauchês<textarea data-c="g" maxlength="340" rows="5">${esc(s.g)}</textarea></label><label>Tradução<textarea data-c="b" maxlength="260" rows="4">${esc(s.b)}</textarea></label></fieldset>`).join('')}</section>
+  <h2>Traduza a música</h2><p>Escolhe a música no teu aparelho, marca onde começa e toca em “Usar este trecho”. Se ficar sem áudio, tu canta ao vivo.</p><section id="ed-u">${slots(c.mus,3,{t:'',a:'',l:'',d:'',s:0}).map((m,i)=>`<fieldset class="eq2f" data-i="${i}"><legend>Música ${i+1}</legend><div class="e2">${campo('Nome','t',m.t,40)}${campo('Artista','a',m.a,40)}</div><label>Trecho real, que aparece no final<textarea data-c="l" maxlength="260" rows="4">${esc(m.l)}</textarea></label>${campo('Curiosidade (opcional)','d',m.d,110)}<input type="hidden" data-c="s" value="${m.s||0}"><p class="dica" data-st>${m.s?'Áudio salvo.':'Sem áudio.'}</p><label>Arquivo de áudio<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" data-arq></label><div data-corte hidden><label>Começa em <span data-pos>0:00</span><input type="range" min="0" max="100" step="0.5" value="0" data-ini></label><label>Duração em segundos<input type="number" min="5" max="20" value="15" data-dur></label><div class="e2"><button type="button" class="btn" data-ouve>Ouvir</button><button type="button" class="btn go" data-usa>Usar este trecho</button></div></div>${m.s?'<button type="button" class="lnk" data-semsom>Tirar o áudio</button>':''}</fieldset>`).join('')}</section>
   <button class="lnk" id="orig">Voltar tudo ao original</button><div class="salva"><span id="stt" role="status"></span><button class="btn go" id="sv">Salvar</button></div>`;
   numera();
 }
@@ -2766,10 +2826,32 @@ function edLe(){
   if(!titulos.length||titulos[0][0]!==0)falha('Falta um título a partir da nota 0.',v('#ed-t','n'));
   const par=(id,a,b,nome)=>lin(id,[a,b]).filter((l,i)=>{if(!l[a]!==!l[b])falha(`${nome}: linha ${i+1} está pela metade.`,$(id).children[i].querySelector('input'));return l[a]});
   const nm=v('#ed-d','nome').value.trim();if(!nm)falha('O diploma precisa de um título.',v('#ed-d','nome'));
-  return{quiz,min,tempo,titulos,dip:{nome:nm,orgao:v('#ed-d','orgao').value.trim(),hon:[...document.querySelectorAll('#ed-h input')].map((h,i)=>h.value.trim()||ORIGINAL.dip.hon[i])},pares:par('#ed-p','g','b','Cruzamento'),migue:par('#ed-m','w','v','O Migué'),rev:[...document.querySelectorAll('#ed-r input')].map(r=>r.value.trim()).filter(Boolean)};
+  return{quiz,min,tempo,titulos,dip:{nome:nm,orgao:v('#ed-d','orgao').value.trim(),hon:[...document.querySelectorAll('#ed-h input')].map((h,i)=>h.value.trim()||ORIGINAL.dip.hon[i])},pares:par('#ed-p','g','b','Cruzamento'),migue:lin('#ed-m',['w','v']).filter(m=>m.w),v:2,tom:+$('#tom').value,bento:[...document.querySelectorAll('#ed-b fieldset')].map((f,i)=>{const o=Object.fromEntries(['t','g','b'].map(k=>[k,f.querySelector(`[data-c=${k}]`).value.trim()]));for(const k in o)if(!o[k])falha(`História, cena ${i+1}: tem campo vazio.`,f.querySelector(`[data-c=${k}]`));return o}),mus:lin('#ed-u',['t','a','l','d','s']).map(m=>({...m,s:+m.s})).filter((m,i,a)=>{if(!m.t&&!m.l&&!m.s)return false;if(!m.t||!m.l)falha(`Música ${i+1}: falta o nome ou o trecho real.`,$('#ed-u').children[i].querySelector(m.t?'[data-c=l]':'[data-c=t]'));if(a.slice(0,i).some(z=>!z.t&&!z.l&&!z.s))falha('Preenche as músicas em ordem, sem pular a de cima.',$('#ed-u [data-c=t]'));return true})};
 }
+const PCM={};let prev;
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+async function abreAudio(f,inp){const st=f.querySelector('[data-st]'),a=inp.files[0];if(!a)return;st.textContent='Lendo o arquivo…';
+  try{AC=AC||new(window.AudioContext||webkitAudioContext)();const b=PCM[f.dataset.i]=await AC.decodeAudioData(await a.arrayBuffer());f.querySelector('[data-ini]').max=Math.max(0,Math.floor(b.duration-5));f.querySelector('[data-corte]').hidden=false;st.textContent=`${a.name}, ${mmss(b.duration)}. Escolhe o trecho.`}
+  catch(e){st.textContent='Não consegui ler este arquivo. Tenta um mp3.'}}
+async function corta(f){const b=PCM[f.dataset.i],ini=+f.querySelector('[data-ini]').value,dur=Math.min(20,Math.max(5,+f.querySelector('[data-dur]').value||15),b.duration-ini),sr=22050,n=Math.floor(dur*sr);
+  const o=new OfflineAudioContext(1,n,sr),s=o.createBufferSource(),g=o.createGain();s.buffer=b;g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(1,.15);g.gain.setValueAtTime(1,dur-.5);g.gain.linearRampToValueAtTime(0,dur);s.connect(g).connect(o.destination);s.start(0,ini,dur);
+  const c=(await o.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+n*2));let pk=.01;for(const z of c)pk=Math.max(pk,Math.abs(z));
+  const w=(p,t)=>[...t].forEach((q,i)=>v.setUint8(p+i,q.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,c[i]/pk*.95*32767,true);
+  return new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(new Blob([v],{type:'audio/wav'}))})}
+async function edSom(t){const f=t.closest('fieldset'),st=f.querySelector('[data-st]');
+  if(t.dataset.semsom!==undefined){f.querySelector('[data-c=s]').value=0;st.textContent='Áudio tirado. Falta salvar.';t.remove();sujo=true;return}
+  if(prev){prev.pause();prev=null;if(t.dataset.ouve!==undefined&&t.textContent==='Parar'){t.textContent='Ouvir';return}}
+  t.disabled=true;const d=await corta(f);
+  if(t.dataset.ouve!==undefined){prev=new Audio(d);prev.onended=()=>{t.textContent='Ouvir'};prev.play();t.textContent='Parar'}
+  else{st.textContent='Enviando…';const ok=await store.somSet(f.dataset.i,d);st.textContent=ok?'Trecho enviado. Agora toca em Salvar lá embaixo.':'Não enviou. Tenta de novo.';if(ok){f.querySelector('[data-c=s]').value=Date.now();sujo=true;$('#stt').textContent='Alterações não salvas'}}
+  t.disabled=false}
+function edMuda(e){const t=e.target;
+  if(t.id==='tom'){if(confirm('Trocar as 5 falas em gauchês por este tom?')){t.dataset.v=t.value;document.querySelectorAll('#ed-b [data-c=g]').forEach((x,i)=>x.value=TONS[t.value].g[i]);sujo=true;$('#stt').textContent='Alterações não salvas'}else t.value=t.dataset.v||String(CONFIG.TOM||0)}
+  if(t.dataset.arq!==undefined)abreAudio(t.closest('fieldset'),t)}
 function edClique(e){
   const t=e.target.closest('button');if(!t)return;const st=m=>$('#stt').textContent=m;
+  if(t.closest('#ed-u'))return edSom(t);
   if(t.id==='vc'){const u=new URLSearchParams(location.search);u.set('modo','controle');location.search=u}
   if(t.id==='qmais'){$('#ed-q').insertAdjacentHTML('beforeend',qHTML({q:'',o:['','','',''],x:''}));numera();sujo=true;$('#ed-q').lastElementChild.querySelector('textarea').focus()}
   if(t.dataset.qx!==undefined&&confirm('Excluir esta pergunta?')){t.closest('.eq').remove();numera();sujo=true;st('Alterações não salvas')}
@@ -2782,10 +2864,10 @@ function edClique(e){
 store=makeStore();
 const TV=MODO==='tv';let render;
 if(TV){document.documentElement.classList.add('tv');document.body.innerHTML='<main id="tv"><h2>Conectando…</h2></main>';render=tvRender;
-  addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();prox()}if(['ArrowLeft','PageUp'].includes(e.key))volta();if(e.key==='f')document.documentElement.requestFullscreen?.()});
-  addEventListener('click',()=>som(440,.01,'sine',.001));addEventListener('resize',()=>{if(step().k==='match'&&R.st.p===1)linhas()});
+  addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();toque=true;prox()}if(['ArrowLeft','PageUp'].includes(e.key))volta();if(e.key==='f')document.documentElement.requestFullscreen?.()});
+  addEventListener('click',()=>{som(440,.01,'sine',.001);toque=true;avisaSom();if(/bloqueou o som/.test($('.alerta')?.textContent||''))alerta('')});addEventListener('resize',()=>{if(step().k==='match'&&R.st.p===1)linhas()});
   if(location.protocol==='file:')alerta('Aberto como arquivo: serve só pra ver as telas. Os celulares só entram com o app publicado no GitHub Pages.');
-}else{document.body.innerHTML='<main id="cel"><h2>Conectando…</h2></main>';render=MODO==='editor'?edRender:celRender;document.body.addEventListener('click',MODO==='editor'?edClique:clique);if(MODO==='editor'){document.body.addEventListener('input',()=>{sujo=true;if($('#stt'))$('#stt').textContent='Alterações não salvas'});addEventListener('beforeunload',e=>{if(sujo)e.preventDefault()})};document.body.addEventListener('submit',envia);document.body.addEventListener('change',e=>{if(e.target.id==='pl'){const v=+e.target.value;e.target.blur();ir(v)}})}
+}else{document.body.innerHTML='<main id="cel"><h2>Conectando…</h2></main>';render=MODO==='editor'?edRender:celRender;document.body.addEventListener('click',MODO==='editor'?edClique:clique);if(MODO==='editor'){document.body.addEventListener('change',edMuda);document.body.addEventListener('input',e=>{if(e.target.dataset.ini!==undefined){e.target.closest('label').querySelector('[data-pos]').textContent=mmss(+e.target.value);return}if(e.target.dataset.dur!==undefined||e.target.type==='file'||e.target.id==='tom'||e.target.id==='pin')return;sujo=true;if($('#stt'))$('#stt').textContent='Alterações não salvas'});addEventListener('beforeunload',e=>{if(sujo)e.preventDefault()})};document.body.addEventListener('submit',envia);document.body.addEventListener('change',e=>{if(e.target.id==='pl'){const v=+e.target.value;e.target.blur();ir(v)}})}
 store.sub(v=>{R=norm(v);if(!ans('match')[ME]&&step().k==='lobby')parte={sel:null,m:{}};render()});
 addEventListener('click',()=>{navigator.wakeLock?.request('screen').catch(()=>{})});
 let ct;store.conn(c=>{clearTimeout(ct);if(!c)ct=setTimeout(()=>{if(!$('.alerta'))alerta('Reconectando… confere a internet.')},5000);else if(/Reconectando/.test($('.alerta')?.textContent||''))alerta('')});
