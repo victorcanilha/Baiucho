@@ -110,6 +110,15 @@ label{font-weight:700;font-size:16px;display:block;margin-bottom:6px}
 #avs{position:fixed;right:4rem;bottom:2rem;background:var(--k);color:var(--w);border:0;padding:1rem 1.6rem;font-size:1.6rem;font-weight:700}
 .eq2f{border:4px solid var(--k);padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}.eq2f legend{font-family:"Alfa Slab One";font-size:19px;padding:0 8px}
 .edit input[type=range],.edit input[type=file]{border-width:0;background:none;padding:8px 0}.edit [data-corte]:not([hidden]){display:flex;flex-direction:column;gap:12px}.edit .e2 .btn{text-align:center}
+.two li{height:min(3.5rem,7.4%)}
+#letra{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.32em;font-weight:700;line-height:1.2}
+.ln{opacity:.16;transition:opacity .25s}.ln.foi,.tudo .ln{opacity:1}.ln{align-self:flex-start;padding:0 .25em;margin-left:-.25em}.ln.ja{background:var(--k);color:var(--w)}.tudo .ln.ja{background:none;color:inherit}
+.eq2{width:24rem;height:5rem;flex:none}
+.edit .liga{display:flex;align-items:center;gap:10px}.edit .liga input{width:24px;height:24px;margin:0;padding:0;accent-color:var(--ok)}
+.eq2.gr{width:62rem;height:8rem}.ln{opacity:0}
+#letra .est{display:flex;flex-direction:column;gap:.34em}#letra .est[hidden]{display:none}#letra.tudo{gap:2.4rem}
+.vaos{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}.vaos b{display:block;height:.5rem;background:var(--k);width:84rem;max-width:100%}
+.card u{text-decoration-thickness:.18em;text-underline-offset:.14em;font-weight:800}
 </style></head><body>
 <script>
 /* ============================================================
@@ -133,17 +142,22 @@ const QUIZ=[
  {q:"A guria oferece uma *bergamota* bem suculenta. Tu ganhaste…",o:["Uma tangerina","Um queijo italiano","Um beijo de língua","Uma linguiça"],certa:0,x:"É a mexerica. Comida no sol, com a mão fedendo o dia todo."},
  {q:"“Tô *atucanado*, me deixa!” Ele está…",o:["De nariz entupido","Apaixonado","Bêbado de cachaça","Preocupado, cheio de coisa na cabeça"],certa:3,x:"Atucanado é quem está com a cabeça cheia. Tipo eu, montando este exame."},
  {q:"“O índio velho chegou no baile de braço dado com a *china* dele.” Quem é a china?",o:["A louça da avó","A mulher dele","Uma turista de Pequim","A égua de estimação"],certa:1,x:"China é mulher, no gauchês dos antigos. Nada a ver com Pequim."},
- {q:"“Não convida esse *chinelão* pro churrasco!” Como é o sujeito?",o:["Anda sempre de havaianas","Calça 46","É dono de sapataria","É um bagaceiro, sem classe nenhuma"],certa:3,x:"Chinelão é o bagaceira. Come toda a picanha e trouxe só o gelo."}
+ {q:"“Não convida esse *chinelão* pro churrasco!” Como é o sujeito?",o:["Anda sempre de havaianas","Calça 46","É dono de sapataria","É um bagaceiro, sem classe nenhuma"],certa:3,x:"Chinelão é o bagaceira. Come toda a picanha e trouxe só o gelo."},
+ {q:"“O vivente guardou os pila na *guaiaca*.” Onde foi parar o dinheiro?",o:["Na cueca","No cinto de couro com bolsos","Na mão da sogra","Num cofre de porquinho"],certa:1,x:"Guaiaca é o cinto de couro com bolsos do gaúcho. A pochete raiz."},
+ {q:"“Voltei do baile todo *esgualepado*.” Como ele voltou?",o:["De carona com o padre","Casado","Perfumado e de banho tomado","Todo quebrado, caindo aos pedaços"],certa:3,x:"Esgualepado é destruído, desengonçado. Domingo de Carnaval, umas seis da manhã."}
 ];
-const QUIZ_NOVAS=2; // últimas perguntas acrescentadas depois da 1a versão
+const QUIZ_BASE=10; // perguntas da primeira versão; as seguintes vieram depois
+// ficam guardadas no editor, sem entrar na prova
+QUIZ.forEach(q=>{if(/\*(chimia|bergamota)\*/.test(q.q))q.off=true});
 
 // g = gaúcho, b = baiano
 const PARES=[
  {g:"Capincho",b:"Capivara"},{g:"Pardal",b:"Chupa-cabra"},{g:"Bala",b:"Queimado"},{g:"Bolicho",b:"Cacete armado"},
  {g:"Pandorga",b:"Arraia"},{g:"Jogar uma pelada",b:"Bater um baba"},{g:"Sacolé",b:"Geladinho"},{g:"Tomar um trago",b:"Comer água"},
- {g:"Te arranca!",b:"Se pique!"},{g:"Capaz!",b:"Aonde!"}
+ {g:"Te arranca!",b:"Se pique!"},{g:"Capaz!",b:"Aonde!"},
+ {g:"Guampa",b:"Chifre"},{g:"Borracho",b:"Bebum"}
 ];
-const ORDEM_B=[4,7,1,9,0,6,3,8,2,5]; // ordem embaralhada da coluna baiana
+const ORDEM_B=[4,7,11,1,9,0,10,6,3,8,2,5]; // ordem embaralhada da coluna baiana
 
 const BENTO=[
  {img:"navio",t:"O preso",g:"",b:"Em agosto de 1837, Bento Gonçalves, o chefe da revolta dos Farrapos, vinha preso num navio pra Fernando de Noronha. Só que o barco quebrou no caminho e largaram o homem aqui em Salvador.",n:"Pergunta antes: alguém sabe quem é Bento Gonçalves? O nome dele batiza a cidade do vinho."},
@@ -186,7 +200,11 @@ const TONS=[
 ];
 BENTO.forEach((s,i)=>s.g=TONS[0].g[i]);
 // l = trecho real, s = áudio (preenchido pelo editor)
-const MUSICAS=[{t:"Prenda Minha",a:"Folclore gaúcho",l:"Vou-me embora, vou-me embora, prenda minha,\ntenho muito que fazer.\nTenho de ir parar rodeio, prenda minha,\nno campo do bem-querer.",d:"Quem botou ela no nome de um disco foi um baiano: Caetano Veloso, em 1998.",s:0}];
+// uma música só. Tempos em segundos do mp3 original; e = estrofes (preenchidas no editor)
+// a = início e fim de cada estrofe, q = início de cada verso, s/o/n = áudio enviado, começo e duração do corte
+const MUSICAS=[{t:"Batendo Água",a:"Luiz Marenco",e:["","",""],a3:[[21,41.8],[42,62.8],[63,84.3]],q:[21,26.3,32,37.3,42.2,47.4,53.3,58.2,63.1,68.9,74.2,79.5],s:0,o:0,n:0,
+ d:"O cavalo vai mexendo a orelha a cada passo, no ritmo do campo alagado. E o chapéu aguenta a chuva, porque em agosto já aguentou coisa pior."}];
+const AVISO_MUS="Vai tocar uma música gaúcha. Nas duas primeiras estrofes, a letra aparece na tela.\nNa terceira, a letra some. Escreve no celular o que tu ouvir, do jeito que der.\nQuem chegar mais perto da letra de verdade ganha.";
 const VIRADA=[
  {img:"mapaIda",t:"Subia carne",b:"No começo do século XIX, a Bahia era quem mais comprava charque do Rio Grande do Sul. O principal lugar que fazia charque era Pelotas.",n:"Mostra o navio subindo. O barco do Bento era desses."},
  {img:"mapaVolta",t:"Descia açúcar",b:"Os navios voltavam do Nordeste com açúcar, coisa que não tinha no Sul. Foi ele que fez de Pelotas a capital nacional do doce.",n:"Se tiver doce de Pelotas pra servir, é agora."},
@@ -194,17 +212,17 @@ const VIRADA=[
  {img:"oxum",t:"A herança ficou",b:"Oxum, orixá das águas doces, é padroeira de Pelotas desde 2024, ao lado de São Francisco de Paula. E o doce famoso tem raiz negra: eram mulheres negras que mexiam os tachos.",n:"Lei municipal 7.363, aprovada em setembro de 2024."},
  {num:"3,2%",t:"Essa ninguém espera",b:"O Rio Grande do Sul é o estado com a maior proporção de gente de umbanda e candomblé do Brasil: 3,2%. Na Bahia é 1%. Pode conferir, é do Censo de 2022.",n:"Aqui vai dar discussão. Se reclamarem: só em Salvador são 2,8%."},
  {img:"pao",t:"E na padaria?",b:"Pão francês tem um nome em cada canto do Brasil. Mas em Pelotas e em Salvador o vivente chega no balcão e pede, sem tremer a voz: “me vê cinco cacetinhos”.",n:"Espera alguém falar “lá ele”. Vai acontecer. É coisa de Salvador e arredores, não da Bahia toda."},
- {img:"sinal",t:"E na rua?",b:"Tem gente que para no semáforo, no farol, no sinal. Pelotas e Salvador param na sinaleira. É o mesmo povo, só muda a temperatura.",n:"Fecha a parte séria aqui e chama o Migué."}
+ {img:"sinal",t:"E na rua?",b:"Tem gente que para no semáforo, no farol, no sinal. Pelotas e Salvador param na sinaleira. É o mesmo povo, só muda a temperatura.",n:"Fecha a parte séria aqui."}
 ];
-const MIGUE=[
- {w:"Guaiaca",v:"Cinto de couro com bolsos, da roupa de gaúcho"},
- {w:"Esgualepado",v:"Todo quebrado, desengonçado, caindo aos pedaços"},
- {w:"Guampa",v:"Chifre, tanto do boi quanto do corno"},
- {w:"Tico",v:""},
- {w:"Borracho",v:"Bêbado, que tomou todas"}
+// páginas de explicação antes de cada etapa. {n} {tempo} {min} viram números
+const AVISOS=[
+ {k:"quiz",img:"prova",t:"Agora, a prova",b:"Vai aparecer uma frase em gauchês, e vocês precisam entender o que ela quer dizer.\nSão {n} frases, com quatro alternativas e {tempo} segundos cada.\nResponde no celular. Com {min} acertos, passou."},
+ {k:"match",img:"pares",t:"Agora, qual é qual?",b:"De um lado, palavras gaúchas. Do outro, baianas. Cada uma tem seu par.\nNo celular, toca na gaúcha e depois na baiana que quer dizer a mesma coisa.\nQuem acertar mais leva a honra ao mérito."},
+ {k:"hist",img:"cuia",t:"Agora, um causo",b:"Um gaúcho famoso já foi preso em Salvador. E fugiu. Aconteceu de verdade.\nPrimeiro eu conto em gauchês, e vocês tentam entender.\nDepois vem a tradução."},
+ {k:"mus",img:"gaita",t:"Agora, a música",b:AVISO_MUS}
 ];
 const TITULOS=[[0,"Turista de Gramado"],[3,"Reprovado, Lá Ele"],[6,"Gaúcho Honorário"],[9,"Doutor em Cacetinho"]];
-const DIP={nome:"Diploma de Gauchês",orgao:"O Departamento de Assuntos Gaudérios declara que",hon:["Honra ao Mérito no Cruzamento","Mestre do Migué","Poeta da Tradução"]};
+const DIP={nome:"Diploma de Gauchês",orgao:"O Departamento de Assuntos Gaudérios declara que",hon:["Honra ao Mérito no Cruzamento","Ouvido de Gaiteiro"]};
 </script>
 <script>
 const K='#17130f',W='#fffdf6';
@@ -224,6 +242,10 @@ const mapa=(volta)=>`<path d="M-20 -20H560L${COAST.map(p=>pj(p).join(' ')).join(
 <text x="116" y="512" text-anchor="middle" class="mt" fill="${W}">Pelotas</text><text x="350" y="172" text-anchor="middle" class="mt" fill="${W}">Salvador</text>
 <g>${ship(0,0,.5)}<text y="52" text-anchor="middle" class="mt" fill="${K}">${volta?'açúcar':'charque'}</text><animateMotion dur="7s" repeatCount="indefinite" keyPoints="${volta?'1;0':'0;1'}" keyTimes="0;1" calcMode="linear" path="${ROTA}"/></g>`;
 const ART={
+ prova:()=>`<g transform="rotate(-5 300 320)"><path d="M120 50H480V590H120Z" fill="${W}" stroke="${K}" stroke-width="14"/><path d="M160 104H380M160 138H320" stroke="${K}" stroke-width="13"/>${[210,300,390,480].map((y,i)=>`<circle cx="186" cy="${y}" r="24" fill="${i===2?RD:W}" stroke="${K}" stroke-width="10"/><path d="M236 ${y}H${[430,390,440,400][i]}" stroke="${K}" stroke-width="16"/>`).join('')}</g><g class="bob"><path d="M540 250L330 470L300 520L352 494L562 272Z" fill="${K}" stroke="${W}" stroke-width="6" stroke-linejoin="round"/></g>`,
+ pares:()=>`<g stroke="${K}" stroke-width="13" fill="none"><path d="M220 110L380 430M220 270L380 110M220 430L380 270"/></g>${[110,270,430].map(y=>`<path d="M20 ${y-50}H220V${y+50}H20Z" fill="${K}"/><path d="M50 ${y}H${y===270?150:180}" stroke="${W}" stroke-width="15"/><path d="M380 ${y-50}H580V${y+50}H380Z" fill="${W}" stroke="${K}" stroke-width="11"/><path d="M412 ${y}H${y===110?520:546}" stroke="${K}" stroke-width="15"/>`).join('')}`,
+ cuia:()=>`<g class="steam" fill="none" stroke="${K}" stroke-width="12" stroke-linecap="round"><path d="M200 130q-30 -34 0 -64t0 -50"/><path d="M270 120q-30 -34 0 -64t0 -50"/></g><path d="M330 240L460 44L520 30" stroke="${K}" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 210H430Q420 300 440 370Q470 560 280 560Q90 560 120 370Q140 300 130 210Z" fill="${K}"/><path d="M124 184H436V236H124Z" fill="${W}" stroke="${K}" stroke-width="12"/><path d="M160 184Q210 136 270 160Q330 130 400 184Z" fill="#2f7d3b" stroke="${K}" stroke-width="10"/><path d="M170 400Q180 500 260 520" stroke="${W}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M60 584H520" stroke="${K}" stroke-width="16"/>`,
+ gaita:()=>`<g class="bob"><path d="M20 150H170V500H20Z" fill="${K}"/><path d="M430 150H580V500H430Z" fill="${K}"/><path d="${Array.from({length:7},(_,i)=>`M${170+i*37} ${i%2?176:150}L${207+i*37} ${i%2?150:176}V${i%2?500:474}L${170+i*37} ${i%2?474:500}Z`).join('')}" fill="${RD}" stroke="${K}" stroke-width="8" stroke-linejoin="round"/>${Array.from({length:8},(_,i)=>`<path d="M44 ${176+i*38}H106V${204+i*38}H44Z" fill="${W}"/>`).join('')}${Array.from({length:18},(_,i)=>`<circle cx="${466+i%3*39}" cy="${192+Math.floor(i/3)*53}" r="12" fill="${W}"/>`).join('')}<path d="M130 180V470" stroke="${W}" stroke-width="7" stroke-dasharray="26 12"/></g>`,
  navio:()=>`${vento(70)}<circle cx="500" cy="100" r="50" fill="${W}" stroke="${K}" stroke-width="8"/><g class="bob"><path d="M430 420V150" stroke="${K}" stroke-width="13"/><path d="M420 168Q318 250 420 372Z" fill="${W}" stroke="${K}" stroke-width="9" stroke-linejoin="round"/><path d="M430 150l60 18l-60 20z" fill="${K}"/>${bento(230,284,.92)}<path d="M126 418H334M130 446H330" stroke="${W}" stroke-width="9" stroke-dasharray="20 8"/><path d="M70 400H550L486 500H136Z" fill="${K}"/><path d="M104 430H520" stroke="${W}" stroke-width="7"/></g>${waves(490,5)}`,
  forte:()=>`<path d="M60 500L84 130H516L540 500Z" fill="${K}"/><path d="M66 140V70H142V104H206V70H282V104H318V70H394V104H458V70H534V140Z" fill="${K}"/><path d="M160 420V290Q160 176 300 176T440 290V420Z" fill="${W}"/><clipPath id="jan"><path d="M160 420V290Q160 176 300 176T440 290V420Z"/></clipPath><g clip-path="url(#jan)">${bento(300,318,.96)}</g><path d="M206 212V420M268 180V420M332 180V420M394 212V420" stroke="${K}" stroke-width="15"/><path d="M148 424H452" stroke="${W}" stroke-width="12"/><g class="steam" fill="${W}"><path d="M112 200q18 30 0 38q-18 -8 0 -38zM486 260q18 30 0 38q-18 -8 0 -38zM118 340q18 30 0 38q-18 -8 0 -38z"/></g><path d="M96 462H506" stroke="${W}" stroke-width="7" stroke-dasharray="34 14"/>${waves(500,5)}`,
  cafe:()=>`${bento(400,250,1.18,-9)}<path d="M20 500H600V530H20Z" fill="${K}"/><g transform="translate(-40 210) scale(.6)"><g class="steam" fill="none" stroke="${K}" stroke-width="15" stroke-linecap="round"><path d="M230 200q-34 -40 0 -76t0 -76"/><path d="M300 200q-34 -40 0 -76t0 -76"/><path d="M370 200q-34 -40 0 -76t0 -76"/></g><path d="M460 280q90 -6 84 70t-100 74" fill="none" stroke="${W}" stroke-width="46"/><path d="M140 240H460V380Q460 500 340 500H260Q140 500 140 380Z" fill="${K}" stroke="${W}" stroke-width="12"/><path d="M460 280q90 -6 84 70t-100 74" fill="none" stroke="${K}" stroke-width="26"/><g fill="${W}"><path d="M300 286a58 54 0 0 1 58 54q0 28 -22 40v28h-72v-28q-22 -12 -22 -40a58 54 0 0 1 58 -54z"/><path d="M226 424l148 44M374 424l-148 44" stroke="${W}" stroke-width="15" stroke-linecap="round"/></g><g fill="${K}"><circle cx="278" cy="342" r="15"/><circle cx="322" cy="342" r="15"/><path d="M293 372l7 -14l7 14zM282 408v-16M300 408v-16M318 408v-16" stroke="${K}" stroke-width="5"/></g></g>`,
@@ -2558,36 +2580,43 @@ const COR={am:'#f7cf3d',rs:'#f58fb0',az:'#86c5ec',vd:'#8fd08a',lj:'#ff9d4d',br:'
 
 /* ---------- roteiro ---------- */
 const S=[];
+const aviso=(k,c)=>{const x=AVISOS.findIndex(a=>a.k===k);add({k:'aviso',x,c,t:'Explicação: '+AVISOS[x].t,n:'Explica com calma e pergunta se alguém ficou com dúvida.'})};
 const add=o=>S.push({f:1,...o});
 function roteiro(){S.length=0;
 add({k:'lobby',c:'am',t:'Entrada dos candidatos',n:'Espera todo mundo ler o QR e aparecer na tela.'});
 add({k:'capa',c:'am',t:'Abertura',n:'Voz de fiscal de prova. Celular na mão, sem cola, sem perguntar pra tia que morou em Gramado.'});
 add({k:'frase',c:'am',t:'A frase misteriosa',n:'Lê rápido, com sotaque carregado, sem explicar nada. Ela volta no final.'});
+aviso('quiz','az');
 QUIZ.forEach((q,x)=>add({k:'quiz',x,c:['rs','az','vd','lj','am'][x%5],t:`Quiz ${x+1} de ${QUIZ.length}`,f:2,n:'A resposta abre sozinha quando todos responderem ou o tempo acabar. Resposta: '+q.o[q.certa]}));
 add({k:'lacre',c:'am',t:'Notas lacradas',n:'Faz suspense. Quem passou só aparece no final.'});
+if(PARES.length)aviso('match','rs');
 if(PARES.length)add({k:'match',c:'vd',t:'Cruzamento',f:3,n:'Dá uns 3 minutos. Avança pra mostrar o gabarito e depois o pódio.'});
+aviso('hist','vd');
 BENTO.forEach((s,x)=>add({k:'bento',x,c:x%2?'az':'lj',t:'História: '+s.t,f:2,n:s.n}));
-MUSICAS.forEach((m,x)=>add({k:'musica',x,c:['rs','az','vd'][x%3],t:`Traduza a música ${x+1} de ${MUSICAS.length}`,f:4,n:(m.s?'O trecho toca sozinho na TV; aqui embaixo dá pra repetir. ':'Sem áudio: tu canta. ')+'Trecho real: '+m.l.replace(/\n/g,' / ')}));
+if(MUSICAS[0]?.e[2]){aviso('mus','rs');add({k:'musica',x:0,c:'az',t:'Completa a música',f:4,n:(MUSICAS[0].s?'':'Sem áudio: tu canta. ')+'1: toca com a letra e para sozinha. 2: quando avançar, a letra some, toca a última estrofe e abre a resposta no celular. 3: a letra de verdade. 4: quem chegou mais perto.'})}
 VIRADA.forEach((s,x)=>add({k:'virada',x,c:['lj','rs','br','az','lj','am','vd'][x%7],t:'Virada: '+s.t,n:s.n}));
-MIGUE.forEach((m,x)=>m.v&&add({k:'migue',x,c:['az','lj','rs','vd','am'][x%5],t:`O Migué ${MIGUE.slice(0,x+1).filter(z=>z.v).length} de ${MIGUE.filter(z=>z.v).length}`,f:3,n:'Cada um inventa um significado; depois votam no que parece verdade. O certo é: '+m.v}));
 add({k:'frase2',c:'am',t:'A frase, de novo',f:2,n:'Pede pra alguém traduzir em voz alta antes de avançar.'});
 add({k:'final',c:'am',t:'Formatura',n:'Cada avanço revela uma pessoa, da menor nota pra maior. O diploma cai no celular dela.'});
 }
 
 /* ---------- conteúdo editável ---------- */
+let QTODAS=[...QUIZ];const ativas=()=>QUIZ.splice(0,99,...QTODAS.filter(q=>!q.off));
 const fmt=t=>esc(t).replace(/\*([^*]+)\*/g,'<b>$1</b>'), liso=t=>String(t).replace(/\*/g,'');
-const atual=()=>JSON.parse(JSON.stringify({quiz:QUIZ,min:CONFIG.MINIMO,tempo:CONFIG.TEMPO_QUIZ,titulos:TITULOS,dip:DIP,pares:PARES,migue:MIGUE,mus:MUSICAS,tom:CONFIG.TOM||0,bento:BENTO.map(({t,g,b})=>({t,g,b})),v:2}));
+const atual=()=>JSON.parse(JSON.stringify({quiz:QTODAS,min:CONFIG.MINIMO,tempo:CONFIG.TEMPO_QUIZ,titulos:TITULOS,dip:DIP,pares:PARES,avisos:AVISOS.map(({t,b})=>({t,b})),mus:MUSICAS,tom:CONFIG.TOM||0,bento:BENTO.map(({t,g,b})=>({t,g,b})),v:4}));
 const ORIGINAL=atual(), ORDEM0=[...ORDEM_B]; let cfgS;
 function aplica(txt){
   if(txt===cfgS)return; cfgS=txt; let c={};try{c=JSON.parse(txt||'{}')}catch(e){}
   const O=JSON.parse(JSON.stringify(ORIGINAL));
-  if(txt&&!c.v){ // edições salvas na versão anterior: junta as novidades
-    if(c.quiz)c.quiz=[...c.quiz,...O.quiz.slice(-QUIZ_NOVAS).filter(q=>!c.quiz.some(z=>z.q===q.q))].slice(0,15);
-    if(c.migue)c.migue=[...c.migue,...O.migue.slice(3).filter(m=>!c.migue.some(z=>z.w.toLowerCase()===m.w.toLowerCase()))].slice(0,6);
+  if(txt&&(c.v||1)<3){ // edições salvas em versões anteriores: junta as novidades sem perder nada
+    if(c.quiz){const tem=q=>c.quiz.some(z=>z.q===q.q),novas=O.quiz.slice(c.v===2?QUIZ_BASE+2:QUIZ_BASE).filter(q=>!tem(q));c.quiz=[...c.quiz,...novas];
+      const on=()=>c.quiz.filter(q=>!q.off).length;for(const q of [...c.quiz.filter(q=>/chimia|bergamota/i.test(q.q)),...[...c.quiz].reverse()])if(on()>12)q.off=true}
+    if(c.pares)c.pares=[...c.pares,...O.pares.slice(10).filter(m=>!c.pares.some(z=>z.g.toLowerCase()===m.g.toLowerCase()))].slice(0,12);
+    if(c.dip?.hon?.length===3)c.dip.hon.splice(1,1);
   }
+  if(txt&&(c.v||1)<4){delete c.mus;if(c.avisos)c.avisos[3]=O.avisos[3];if(c.dip?.hon?.[1]==='Poeta da Tradução')c.dip.hon[1]=O.dip.hon[1]}
   c={...O,...c};
   const troca=(a,b)=>a.splice(0,a.length,...b);
-  troca(QUIZ,c.quiz);troca(TITULOS,c.titulos);troca(PARES,c.pares);troca(MIGUE,c.migue);troca(MUSICAS,c.mus);CONFIG.TOM=c.tom;c.bento.forEach((s,i)=>Object.assign(BENTO[i],s));
+  QTODAS=c.quiz;ativas();troca(TITULOS,c.titulos);troca(PARES,c.pares);c.avisos.forEach((s,i)=>Object.assign(AVISOS[i],s));troca(MUSICAS,c.mus);CONFIG.TOM=c.tom;c.bento.forEach((s,i)=>Object.assign(BENTO[i],s));
   CONFIG.MINIMO=c.min;CONFIG.TEMPO_QUIZ=c.tempo;Object.assign(DIP,c.dip);
   troca(ORDEM_B,ORDEM0.filter(g=>g<PARES.length));roteiro();
 }
@@ -2619,16 +2648,28 @@ const step=()=>S[R.st.i];
 const nota=id=>QUIZ.reduce((s,q,x)=>s+(ans('q'+x)[id]===q.certa?1:0),0);
 const cruz=id=>{const m=ans('match')[id];return m?PARES.reduce((s,_,g)=>s+(m[g]===g?1:0),0):0};
 const votos=(k,alvo)=>Object.entries(ans(k)).filter(([id,v])=>R.pl[id]&&v===alvo).map(([id])=>id);
-const migPts=id=>MIGUE.reduce((s,_,x)=>s+(ans('mv'+x)[id]==='v'?2:0)+votos('mv'+x,id).length,0);
-const poeta=id=>MUSICAS.reduce((s,_,x)=>s+votos('sv'+x,id).length,0);
+const limpa=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’‘`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const lev=(a,b)=>{let r=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(r[j]+1,n[j-1]+1,r[j-1]+(a[i-1]!==b[j-1]));r=n}return r[b.length]};
+const parec=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
+// compara com a letra: palavras na ordem certa (parecida vale parte) e o som geral da frase
+const memo={};
+function compara(txt){const ch=(cfgS||'')+'|'+txt;if(memo[ch])return memo[ch];
+  const A=limpa(txt).split(' ').filter(Boolean),B=limpa(MUSICAS[0]?.e[2]).split(' ').filter(Boolean);if(!A.length||!B.length)return{n:0,ok:[]};
+  const v=(i,j)=>{const a=A[i],b=B[j];if(a===b)return 1;if(Math.min(a.length,b.length)<3)return 0;const s=parec(a,b);return s>=.6?s*.8:0};
+  const T=Array.from({length:A.length+1},()=>Array(B.length+1).fill(0));
+  for(let i=1;i<=A.length;i++)for(let j=1;j<=B.length;j++){const s=v(i-1,j-1);T[i][j]=Math.max(T[i-1][j],T[i][j-1],s?T[i-1][j-1]+s:0)}
+  const ok=[];for(let i=A.length,j=B.length;i&&j;){const s=v(i-1,j-1);if(s&&Math.abs(T[i][j]-T[i-1][j-1]-s)<1e-9){ok.push(i-1);i--;j--}else if(T[i][j]===T[i-1][j])i--;else j--}
+  const pal=2*T[A.length][B.length]/(A.length+B.length),sm=Math.max(0,(parec(A.join(''),B.join(''))-.3)/.7);
+  return memo[ch]={n:Math.round(1000*(.75*pal+.25*sm))/10,ok}}
+const ouvido=id=>compara(ans('sw0')[id]).n;
+const pct=n=>String(n).replace('.',',')+'%';
+const marcado=txt=>{const ok=new Set(compara(txt).ok);let i=0;return String(txt).split(/(\s+|-)/).map(w=>{const k=limpa(w);if(!k)return esc(w);const n=k.split(' ').length;let h=false;for(let z=0;z<n;z++)if(ok.has(i++))h=true;return h?`<u>${esc(w)}</u>`:esc(w)}).join('')};
 const titulo=n=>(TITULOS.filter(t=>n>=t[0]).pop()||TITULOS[0])[1];
 const tops=f=>{const m=Math.max(0,...ids().map(f));return m?ids().filter(i=>f(i)===m):[]};
-const HON=()=>[[DIP.hon[0],cruz],[DIP.hon[1],migPts],[DIP.hon[2],poeta]];
+const HON=()=>[[DIP.hon[0],cruz],[DIP.hon[1],ouvido]];
 const honras=id=>HON().filter(h=>tops(h[1]).includes(id)).map(h=>h[0]);
 const ordemFinal=()=>ids().sort((a,b)=>nota(a)-nota(b)||(R.pl[a].t-R.pl[b].t));
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
-const arruma=t=>{t=t.trim().replace(/[.!\s]+$/,'');return t.charAt(0).toUpperCase()+t.slice(1)};
-const opcoes=x=>[{id:'v',t:MIGUE[x].v},...ids().filter(i=>ans('mw'+x)[i]).map(i=>({id:i,t:arruma(ans('mw'+x)[i])}))].sort((a,b)=>hash(a.id+x+MIGUE[x].w)-hash(b.id+x+MIGUE[x].w));
 
 /* ---------- navegação ---------- */
 const fases=i=>S[i].k==='final'?ids().length+1:S[i].f;
@@ -2636,7 +2677,7 @@ const ir=(i,p=0)=>store.up({st:{i,p,t:Date.now()}});
 const prox=()=>{const{i,p}=R.st;if(p+1<fases(i))ir(i,p+1);else if(i+1<S.length)ir(i+1)};
 const volta=()=>{const{i,p}=R.st;if(p>0)ir(i,p-1);else if(i>0)ir(i-1,fases(i-1)-1)};
 // chave das respostas esperadas agora
-function espera(){const s=step(),p=R.st.p;return s.k==='quiz'&&p===0?'q'+s.x:s.k==='match'&&p===0?'match':s.k==='musica'&&p===0?'sw'+s.x:s.k==='musica'&&p===1?'sv'+s.x:s.k==='migue'&&p===0?'mw'+s.x:s.k==='migue'&&p===1?'mv'+s.x:s.k==='rev'&&p===0?'rv'+s.x:null}
+function espera(){const s=step(),p=R.st.p;return s.k==='quiz'&&p===0?'q'+s.x:s.k==='match'&&p===0?'match':s.k==='musica'&&p===1?'sw0':null}
 const feitos=k=>ids().filter(i=>ans(k)[i]!==undefined).length;
 
 /* ---------- som ---------- */
@@ -2647,7 +2688,7 @@ const base=()=>location.origin+location.pathname, link=()=>base()+(SALA!==CONFIG
 function qr(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR Code para entrar"><path d="${d}"/></svg>`}
 const tam=t=>/\n/.test(t)?'2.35rem;white-space:pre-line':t.length>235?'2.35rem':t.length>175?'2.55rem':'2.7rem';
 const cena=(s,txt)=>`<div class="split"><div class="stack in"><h2>${esc(s.t)}</h2>${txt}</div><div>${s.img?art(s.img):`<p class="big" style="font-size:${s.num.length>4?12:14}rem;text-align:center;white-space:nowrap">${s.num}</p>`}</div></div>`;
-const L='ABCDEFGHIJ';
+const L='ABCDEFGHIJKL';
 function tvHTML(){
   const s=step(),p=R.st.p,x=s.x;
   const cont=`<span class="count" id="cnt"></span>`;
@@ -2661,17 +2702,18 @@ function tvHTML(){
   case'match':{
     if(p===2){const r=ids().sort((a,b)=>cruz(b)-cruz(a)),m=cruz(r[0]);return`<div class="stack in" style="align-items:stretch;flex:1"><h2>Pódio do cruzamento</h2><div class="lista">${r.map(i=>`<div class="${m&&cruz(i)===m?'win':''}"><span>${nome(i)}</span><span class="q">${m&&cruz(i)===m?esc(DIP.hon[0])+' · ':''}${cruz(i)} de ${PARES.length}</span></div>`).join('')}</div></div>`}
     return`<div class="quiz" style="gap:1.6rem"><div class="row"><h2 style="font-family:'Alfa Slab One';font-size:3.3rem;font-weight:400">Qual é qual?</h2>${p?'':cont}</div><div class="two"><ol id="cg">${PARES.map((q,j)=>`<li class="k">${j+1}. ${esc(q.g)}</li>`).join('')}</ol><svg id="lin" preserveAspectRatio="none"></svg><ol id="cb">${ORDEM_B.map((g,j)=>`<li>${L[j]}. ${esc(PARES[g].b)}</li>`).join('')}</ol></div></div>`}
+  case'aviso':{const a=AVISOS[x],v={n:QUIZ.length,tempo:CONFIG.TEMPO_QUIZ,min:CONFIG.MINIMO};return`<div class="split"><div class="stack in"><h1 style="font-size:6rem">${esc(a.t)}</h1>${esc(a.b).replace(/\{(n|tempo|min)\}/g,(_,k)=>v[k]).split('\n').map(l=>`<p style="font-size:2.5rem;font-weight:620">${l}</p>`).join('')}</div><div>${art(a.img)}</div></div>`}
   case'bento':{const b=BENTO[x];return cena(b,p?`<p style="opacity:.7;font-size:1.6rem">${esc(b.g).replace(/\n/g,' / ')}</p><p class="in" style="font-size:${tam(b.b)};font-weight:680">${esc(b.b)}</p>`:`<p style="font-size:${tam(b.g)};font-weight:650">${esc(b.g)}</p>`)}
   case'virada':return cena(VIRADA[x],`<p style="font-size:2.7rem;font-weight:650">${VIRADA[x].b}</p>`);
   case'musica':{
-    const M=MUSICAS[x],k='sw'+x,w=ids().filter(i=>ans(k)[i]),nv=i=>votos('sv'+x,i).length,m=Math.max(1,...w.map(nv));
-    if(p===0)return`<div class="stack in" style="flex:1;justify-content:center"><div class="row" style="width:100%"><span class="count">Traduza a música, ${x+1} de ${MUSICAS.length}</span>${cont}</div><h1 style="font-size:8.4rem">${M.s?'Escuta aí, vivente':'Silêncio, que o gaúcho vai cantar'}</h1>${M.s?`<div class="eq2" id="eq">${'<i></i>'.repeat(24)}</div>`:''}<p style="font-size:2.7rem;max-width:76rem">O que foi que esse homem disse? Escreve no celular a tua tradução.</p></div>`;
-    if(p===3){const v=w.filter(i=>nv(i)===m)[0];return`<div class="quiz"><div class="row"><h2 style="font-family:'Alfa Slab One';font-weight:400">${esc(M.t)}</h2><span class="count">${esc(M.a)}</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.6rem"><div class="verso in" style="white-space:pre-line;${M.l.length>190?'font-size:2.5rem':''}">${esc(M.l)}</div>${v?`<p style="font-size:2rem"><b>${nome(v)} entendeu:</b> ${esc(ans(k)[v])}</p>`:''}${M.d?`<p class="late" style="font-size:2.3rem;font-weight:680">${esc(M.d)}</p>`:''}</div></div>`}
-    return`<div class="quiz"><div class="row"><h2 style="font-family:'Alfa Slab One';font-weight:400">${p===1?'Qual faz mais sentido?':'A mais votada'}</h2>${p===1?cont:''}</div><div class="cards">${w.map((i,j)=>`<div class="card ${p===2&&nv(i)===m?'win':''}"><span>${L[j]?`<span class="big">${L[j]}</span> `:''}${esc(ans(k)[i])}</span>${p===2?`<b>${nome(i)} · ${nv(i)} voto${nv(i)===1?'':'s'}</b>`:''}</div>`).join('')||'<p>Ninguém escreveu nada. Que vergonha.</p>'}</div></div>`}
-  case'migue':{
-    const m=MIGUE[x];
-    if(p===0)return`<div class="stack in" style="flex:1;justify-content:center"><div class="row" style="width:100%"><span class="count">${esc(s.t)}</span>${cont}</div><h1 style="font-size:12rem">${esc(m.w)}</h1><p style="font-size:2.7rem;max-width:72rem">Inventa um significado que pareça verdade. Quem cair no teu migué te dá 1 ponto. Achar o certo vale 2.</p></div>`;
-    return`<div class="quiz" style="gap:1.5rem"><div class="row"><h2 style="font-family:'Alfa Slab One';font-size:3.8rem;font-weight:400">${esc(m.w)} ${p===1?'é…':''}</h2>${p===1?cont:''}</div><div class="lista">${opcoes(x).map((o,j)=>{const v=votos('mv'+x,o.id);return`<div class="${p===2&&o.id==='v'?'win':''}"><span class="big">${L[j]}</span><span>${esc(o.t)}</span>${p===2?`<span class="q">${o.id==='v'?'A verdade':'Migué de '+nome(o.id)}${v.length?` · ${o.id==='v'?'acertou':'enganou'}: ${v.map(nome).join(', ')}`:''}</span>`:''}</div>`}).join('')}</div></div>`}
+    const M=MUSICAS[0],E=M.e.map(t=>t.split('\n').filter(z=>z.trim())),n0=E[0].length,cab=(t,r='')=>`<div class="row"><span class="count">${t}</span>${r}</div>`;
+    const est=(ls,de,ft=3.7)=>`<div class="est" style="font-size:${ls.length>6?2.7:ls.length>4?3.2:ft}rem">${ls.map((z,i)=>`<div class="ln" data-l="${de+i}">${esc(z)}</div>`).join('')}</div>`;
+    const eq=M.s?`<div class="eq2" id="eq">${'<i></i>'.repeat(14)}</div>`:'';
+    if(p===0)return`<div class="quiz">${cab(`${esc(M.t)}, ${esc(M.a)}`,eq)}<div id="letra" class="${M.s?'':'tudo'}">${E[0].length?est(E[0],0):''}${E[1].length?est(E[1],n0):''}</div><p style="font-size:2.3rem">Canta junto enquanto dá. Daqui a pouco a letra some.</p></div>`;
+    if(p===1)return`<div class="quiz">${cab('Agora é com vocês',cont)}<h1 style="font-size:6rem">O que foi que ele cantou?</h1><div class="vaos">${E[2].map(()=>'<b></b>').join('')}</div><div class="row" style="align-items:end"><p style="font-size:2.6rem;font-weight:680">Escreve no celular do jeito que tu ouviu.</p>${eq}</div></div>`;
+    if(p===2)return`<div class="quiz">${cab('A letra de verdade',eq)}<div id="letra" class="${M.s?'':'tudo'}">${est(E[2],n0+E[1].length)}</div>${M.d?`<p style="font-size:2.4rem;font-weight:620"><b>O que quer dizer:</b> ${esc(M.d)}</p>`:''}</div>`;
+    const r=ids().filter(i=>ans('sw0')[i]).sort((a,b)=>ouvido(b)-ouvido(a)),mx=r.length?ouvido(r[0]):0;
+    return`<div class="quiz" style="gap:1.5rem"><div class="row"><h2 style="font-family:'Alfa Slab One';font-weight:400">Quem chegou mais perto</h2><span class="count">Sublinhado: palavra que bateu</span></div><div class="cards">${r.map(i=>`<div class="card ${mx&&ouvido(i)===mx?'win':''}"><span class="big" style="font-size:2.7rem">${pct(ouvido(i))}</span><span>${marcado(ans('sw0')[i])}</span><b>${nome(i)}${mx&&ouvido(i)===mx?' · '+esc(DIP.hon[1]):''}</b></div>`).join('')||'<p>Ninguém escreveu nada. Que vergonha.</p>'}</div></div>`}
   case'final':{
     const o=ordemFinal();
     if(p<o.length){const i=o[p],n=nota(i),ok=n>=CONFIG.MINIMO,h=honras(i);return`<div class="split" style="grid-template-columns:1.5fr 1fr"><div class="stack"><span class="count">Formatura, ${p+1} de ${o.length}</span><h1 style="font-size:8rem;overflow-wrap:anywhere">${nome(i)}</h1><div class="late"><p style="font-size:4rem;font-weight:700">${esc(titulo(n))}</p></div>${h.length?`<div class="hon late">${h.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div><div style="text-align:center"><p class="big" style="font-size:11rem">${n}<span style="font-size:4rem"> / ${QUIZ.length}</span></p><span class="stamp hit ${ok?'ok':''}" style="font-size:4.4rem">${ok?'Aprovado':'Reprovado'}</span></div></div>`}
@@ -2681,19 +2723,31 @@ function tvHTML(){
 }
 let tvKey='',t0=0,raf=0,indo='',ultPlay=null,tocando=null,toque=false;const SOM={};
 const somURL=async x=>{const s=MUSICAS[x]?.s;if(!s)return null;if(SOM[x]?.s!==s){const d=await store.somGet(x);if(!d)return null;SOM[x]={s,d}}return SOM[x].d};
-const para=()=>{if(tocando){tocando.pause();tocando=null}$('#eq')?.classList.remove('on')};
-async function toca(x){para();const k=tvKey,d=await somURL(x);if(!d||k!==tvKey)return;const a=tocando=new Audio(d);a.onended=()=>$('#eq')?.classList.remove('on');try{await a.play();toque=true;avisaSom();$('#eq')?.classList.add('on')}catch(e){alerta('O navegador bloqueou o som. Clica uma vez na tela da TV e aperta <b>Tocar de novo</b> no controle.')}}
+let ltT=0;
+// trecho da música em cada parte, em segundos do mp3 original
+const trecho=p=>{const t=MUSICAS[0].a3;return p===0?[t[0][0],t[1][1]]:[t[2][0],t[2][1]]};
+function inicios(M){const r=[];M.e.forEach((t,e)=>{const n=t.split('\n').filter(z=>z.trim()).length;for(let i=0;i<n;i++)r.push(M.a3[e][0]+i*(M.a3[e][1]-M.a3[e][0])/n)});return M.q?.length===r.length?M.q:r}
+const para=()=>{clearInterval(ltT);if(tocando){tocando.pause();tocando=null}$('#eq')?.classList.remove('on')};
+function fimLetra(){const e=$('#letra');if(e){e.classList.add('tudo');const v=e.children;if(v.length>1&&MUSICAS[0].s)v[0].hidden=true}}
+async function toca(){para();const M=MUSICAS[0],p=R.st.p,k=tvKey,d=await somURL(0).catch(()=>null);if(k!==tvKey)return;const e=$('#letra');if(!d){if(e)e.classList.add('tudo');return}
+  const [de,ate]=trecho(p),q=inicios(M),a=tocando=new Audio(d);a.currentTime=Math.max(0,de-M.o);if(e)e.classList.remove('tudo');
+  try{await a.play();if(tocando!==a){a.pause();return}toque=true;avisaSom();$('#eq')?.classList.add('on');
+    ltT=setInterval(()=>{const t=a.currentTime+M.o;a.volume=Math.max(0,Math.min(1,(ate-t)/.35));
+      if(e){let at=-1;q.forEach((z,i)=>{if(t+.12>=z)at=i});e.querySelectorAll('.ln').forEach(z=>{const i=+z.dataset.l;z.classList.toggle('foi',i<=at);z.classList.toggle('ja',i===at)});
+        if(p===0&&e.children.length>1){const v=t+.12>=M.a3[1][0];e.children[0].hidden=v;e.children[1].hidden=!v}}
+      if(t>=ate||a.ended){para();fimLetra()}},60)}
+  catch(x){if(e)e.classList.add('tudo');alerta('O navegador bloqueou o som. Clica uma vez na tela da TV e aperta <b>Tocar de novo</b> no controle.')}}
 function avisaSom(){let e=$('#avs');if(toque||!['lobby','musica'].includes(step().k)){e&&e.remove();return}if(!e&&step().k==='lobby'){e=document.createElement('button');e.id='avs';e.textContent='Clica aqui pra ligar o som';document.body.append(e)}}
 function tvRender(){
   const s=step(),{i,p}=R.st,k=i+'.'+p+'.'+hash(cfgS||''),h=tvHTML();
   document.body.style.background=COR[s.c];
   const novo=k!==tvKey; if(novo||(p>0&&h!==$('#tv')._h)||(['lacre','final'].includes(s.k)&&h!==$('#tv')._h)){$('#tv').innerHTML=h;$('#tv')._h=h;if(s.k==='match'&&p===1)linhas()}
-  if(novo){tvKey=k;para();if(s.k==='musica'&&(p===0||p===3))toca(s.x);t0=performance.now();indo='';clearInterval(raf);
+  if(novo){tvKey=k;para();if(s.k==='musica'&&p<3)toca();t0=performance.now();indo='';clearInterval(raf);
     if(s.k==='quiz'&&p===0){let u=99;raf=setInterval(()=>{const r=CONFIG.TEMPO_QUIZ-(performance.now()-t0)/1000,b=$('#barra');if(b)b.style.transform=`scaleX(${Math.max(0,r/CONFIG.TEMPO_QUIZ)})`;const c=Math.ceil(r);if(c<=5&&c>0&&c<u){som(700,.08,'square',.06)}u=c;if(r<=0)revela(k)},100)}
     if(s.k==='quiz'&&p===1){som(523);som(784,.25,'triangle',.15,.12)}
     if(s.k==='final'&&p<ids().length){for(let j=0;j<12;j++)som(140+j*8,.09,'triangle',.1,j*.14);som(70,.4,'square',.3,1.85)}
   }
-  if(ultPlay===null)ultPlay=R.play;else if(R.play!==ultPlay){ultPlay=R.play;if(s.k==='musica')toca(s.x)}
+  if(ultPlay===null)ultPlay=R.play;else if(R.play!==ultPlay){ultPlay=R.play;if(s.k==='musica'&&p<3)toca()}
   MUSICAS.forEach((_,z)=>{if(!SOM[z]||SOM[z].s!==MUSICAS[z].s){if(MUSICAS[z].s&&s.k!=='musica'&&!SOM['c'+z+MUSICAS[z].s]){SOM['c'+z+MUSICAS[z].s]=1;somURL(z)}}});avisaSom();
   const n=$('#nomes');if(n){const l=ids();const hh=l.map(z=>`<span>${nome(z)}</span>`).join('');if(n._h!==hh){n.innerHTML=hh;n._h=hh}}
   const e=espera(),c=$('#cnt');if(e){const f=feitos(e),t=ids().length;if(c)c.textContent=`${f} de ${t} responderam`;if(s.k==='quiz'&&t&&f>=t&&indo!==k){indo=k;setTimeout(()=>revela(k),900)}}
@@ -2710,7 +2764,7 @@ function celHTML(){
   if(MODO==='controle')return ctrlHTML();
   const eu=R.pl[ME];
   if(!eu)return`<div class="mid"><h1>Exame de Gauchês</h1><p>Bota o nome que vai sair no diploma.</p><form id="fn"><label for="nm">Teu nome</label><input id="nm" maxlength="18" autocomplete="given-name" required><div style="height:12px"></div><button class="btn go">Fazer a prova</button></form></div><button class="lnk" id="souhost">Sou o examinador</button>`;
-  const s=step(),p=R.st.p,x=s.x,hd=`<header><span>${nome(ME)}</span><span>${s.t.replace(/^(História|Virada|Revanche):.*/,'$1')}</span></header>`;
+  const s=step(),p=R.st.p,x=s.x,hd=`<header><span>${nome(ME)}</span><span>${s.t.replace(/^(História|Virada|Explicação):.*/,'$1')}</span></header>`;
   const e=espera(),my=e?ans(e)[ME]:undefined;
   let b='';
   if(s.k==='quiz'){const q=QUIZ[x],a=ans('q'+x)[ME];
@@ -2719,24 +2773,19 @@ function celHTML(){
   else if(s.k==='match'){
     if(p===0){ if(my)b=olha('Entregue','Espera o resto da turma terminar.'); else{const usados=Object.values(parte.m);b=`<p>Toca numa gaúcha e depois na baiana que quer dizer a mesma coisa.</p><div class="m2"><div>${PARES.map((q,j)=>`<button class="btn ${parte.m[j]!==undefined?'sel':''} ${parte.sel===j?'on':''}" data-g="${j}"><span>${j+1}. ${esc(q.g)}</span><i>${parte.m[j]!==undefined?L[ORDEM_B.indexOf(parte.m[j])]:''}</i></button>`).join('')}</div><div>${ORDEM_B.map((g,j)=>`<button class="btn ${usados.includes(g)?'sel':''}" data-b="${g}">${L[j]}. ${esc(PARES[g].b)}</button>`).join('')}</div></div><button class="btn go" id="envm" ${usados.length<PARES.length?'disabled':''}>Entregar (${usados.length} de ${PARES.length})</button>`}}
     else b=olha(`${cruz(ME)} de ${PARES.length} certas`,cruz(ME)>=8?'Tu tem parente em Pelotas, não é possível.':cruz(ME)>=5?'Dá pra pedir um pão sem passar vergonha.':'Melhor levar um tradutor.')}
-  else if(s.k==='musica'&&p===0||s.k==='migue'&&p===0){
-    const mus=s.k==='musica',k=e;
-    b=my?olha('Entregue',`“${esc(my)}”`):`<div class="q">${mus?'Escuta a TV. O que essa música tá dizendo?':`O que é <b>${esc(MIGUE[x].w)}</b>?`}</div><form id="ft"><label for="tx">${mus?'Tua tradução, em baianês ou no que der':'Teu migué, bem convincente'}</label><textarea id="tx" maxlength="${mus?170:70}" required>${esc(rasc[k]||'')}</textarea><div style="height:12px"></div><button class="btn go">Entregar</button></form>`}
-  else if(s.k==='musica'&&p===1){const w=ids().filter(i=>ans('sw'+x)[i]);
-    b=my?olha('Voto computado'):`<h2>Qual faz mais sentido?</h2>${w.map((i,j)=>i===ME?'':`<button class="btn" data-v="${i}">${L[j]||''}. ${esc(ans('sw'+x)[i])}</button>`).join('')}`}
-  else if(s.k==='migue'&&p===1)
-    b=my?olha('Voto computado','Vamos ver quem caiu.'):`<h2>${esc(MIGUE[x].w)} é…</h2>${opcoes(x).map((o,j)=>o.id===ME?'':`<button class="btn" data-v="${o.id}">${L[j]}. ${esc(o.t)}</button>`).join('')}`;
-  else if(s.k==='migue')b=olha(ans('mv'+x)[ME]==='v'?'Acertou o verdadeiro!':ans('mv'+x)[ME]?`Caiu no migué de ${nome(ans('mv'+x)[ME])}`:'Não votou',`${votos('mv'+x,ME).length} caíram no teu. Total no Migué: ${migPts(ME)} pontos.`);
+  else if(s.k==='musica'&&p===1){const k=e;
+    b=my?olha('Entregue',`<span style="white-space:pre-line">${esc(my)}</span>`):`<div class="q">Escuta a TV e escreve o que ele cantou. Não precisa de acento nem vírgula.</div><form id="ft"><label for="tx">O que tu ouviu</label><textarea id="tx" maxlength="260" rows="7" autocorrect="off" spellcheck="false" required>${esc(rasc[k]||'')}</textarea><div style="height:12px"></div><button class="btn go">Entregar</button></form>`}
+  else if(s.k==='musica'&&p===3)b=ans('sw0')[ME]?olha(tops(ouvido).includes(ME)?'Ganhou a música!':'Chegou a '+pct(ouvido(ME)),tops(ouvido).includes(ME)?`${pct(ouvido(ME))} da letra. Ouvido de quem nasceu em galpão.`:'Comparado com a letra de verdade.'):olha('Não entregou','Ficou só cantarolando.');
   else if(s.k==='final'){const k=ordemFinal().indexOf(ME);b=p>=k&&k>=0?`<h2>${nota(ME)>=CONFIG.MINIMO?'Parabéns, gaúcho':'Não foi dessa vez'}</h2><img class="dip" id="dip" alt="Diploma de ${nome(ME)}: ${nota(ME)} de ${QUIZ.length}, ${esc(titulo(nota(ME)))}"><button class="btn go" id="bx">Salvar ou compartilhar</button><p>Se o botão não funcionar, segura o dedo na imagem.</p>`:olha('Já vem o teu','Fica de olho na TV.')}
   else if(s.k==='lobby')b=`<div class="mid">${art('capincho')}<h2>Inscrição feita</h2><p>Quando a prova começar, este celular vira tua folha de respostas.</p></div>`;
-  else b=olha('Olha pra TV',s.k==='lacre'?`Tu fez ${nota(ME)} de ${QUIZ.length}. Fica quieto até a formatura.`:'');
+  else b=olha(s.k==='aviso'?AVISOS[x].t:'Olha pra TV',s.k==='aviso'?'Presta atenção na explicação.':s.k==='lacre'?`Tu fez ${nota(ME)} de ${QUIZ.length}. Fica quieto até a formatura.`:'');
   return hd+b;
 }
 function ctrlHTML(){
   if(LS.get('gau_pin')!==CONFIG.PIN)return pinHTML();
   const{i,p}=R.st,s=step(),e=espera(),ult=i===S.length-1&&p>=fases(i)-1;
   const pf=p+1<fases(i)?'próxima parte':i+1<S.length?S[i+1].t:'fim';
-  return`<header><span>Controle</span><span>${i+1} de ${S.length}</span></header><h2>${esc(s.t)}${fases(i)>1?` (${p+1}/${fases(i)})`:''}</h2><div class="nota"><p>${esc(liso(s.n))}</p></div>${e?`<p><b>${feitos(e)} de ${ids().length}</b> responderam${feitos(e)<ids().length?'. Falta: '+ids().filter(z=>ans(e)[z]===undefined).map(nome).join(', '):''}</p>`:''}<button class="btn go" id="px" style="min-height:96px;font-size:22px" ${ult?'disabled':''}>Avançar<br><span style="font-size:15px;font-weight:550">${ult?'Acabou a apresentação':'A seguir: '+esc(pf)}</span></button>${s.k==='musica'&&MUSICAS[s.x].s?'<button class="btn" id="rp">Tocar de novo na TV</button>':''}<button class="btn" id="vt" ${i+p?'':'disabled'}>Voltar</button><div><label for="pl">Pular para</label><select id="pl">${S.map((z,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1}. ${esc(z.t)}</option>`).join('')}</select></div><div><label>Candidatos (${ids().length})</label>${ids().map(z=>`<div class="pl"><span>${nome(z)}</span><button class="lnk" data-rm="${z}">Remover</button></div>`).join('')||'<p>Ninguém entrou ainda.</p>'}</div><button class="btn" id="ed">Editar perguntas e diplomas</button><button class="btn" id="zr">Zerar respostas e voltar ao início</button><button class="btn" id="zt">Zerar tudo, até os nomes</button>`;
+  return`<header><span>Controle</span><span>${i+1} de ${S.length}</span></header><h2>${esc(s.t)}${fases(i)>1?` (${p+1}/${fases(i)})`:''}</h2><div class="nota"><p>${esc(liso(s.n))}</p></div>${e?`<p><b>${feitos(e)} de ${ids().length}</b> responderam${feitos(e)<ids().length?'. Falta: '+ids().filter(z=>ans(e)[z]===undefined).map(nome).join(', '):''}</p>`:''}<button class="btn go" id="px" style="min-height:96px;font-size:22px" ${ult?'disabled':''}>Avançar<br><span style="font-size:15px;font-weight:550">${ult?'Acabou a apresentação':'A seguir: '+esc(pf)}</span></button>${s.k==='musica'&&MUSICAS[0].s&&p<3?'<button class="btn" id="rp">Tocar de novo na TV</button>':''}<button class="btn" id="vt" ${i+p?'':'disabled'}>Voltar</button><div><label for="pl">Pular para</label><select id="pl">${S.map((z,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1}. ${esc(z.t)}</option>`).join('')}</select></div><div><label>Candidatos (${ids().length})</label>${ids().map(z=>`<div class="pl"><span>${nome(z)}</span><button class="lnk" data-rm="${z}">Remover</button></div>`).join('')||'<p>Ninguém entrou ainda.</p>'}</div><button class="btn" id="ed">Editar perguntas e diplomas</button><button class="btn" id="zr">Zerar respostas e voltar ao início</button><button class="btn" id="zt">Zerar tudo, até os nomes</button>`;
 }
 function celRender(){
   const s=step(),h=celHTML();document.body.style.background=MODO==='controle'?COR.br:COR[s.c];
@@ -2791,7 +2840,7 @@ function envia(e){e.preventDefault();const id=e.target.id;
 const pinHTML=()=>`<div class="mid"><h2>Área do examinador</h2><form id="fp"><label for="pin">PIN</label><input id="pin" inputmode="numeric" autocomplete="off" required><div style="height:12px"></div><button class="btn go">Entrar</button></form></div>`;
 let sujo=false,edOn=false;
 const campo=(l,c,v,m=80,x='')=>`<label>${l}<input data-c="${c}" value="${esc(v)}" maxlength="${m}" ${x}></label>`;
-const qHTML=q=>`<fieldset class="eq"><legend></legend><label>Pergunta<textarea data-c="q" maxlength="150" rows="2">${esc(q.q)}</textarea></label><p class="dica">Marca a bolinha da resposta certa.</p>${[0,1,2,3].map(j=>`<div class="eo"><input type="radio" value="${j}" aria-label="Alternativa ${L[j]} é a certa" ${q.certa===j?'checked':''}><span>${L[j]}</span><input data-c="o" value="${esc(q.o[j])}" maxlength="55" aria-label="Alternativa ${L[j]}"></div>`).join('')}<label>Explicação que aparece depois<input data-c="x" value="${esc(q.x)}" maxlength="110"></label><button type="button" class="lnk" data-qx>Excluir pergunta</button></fieldset>`;
+const qHTML=q=>`<fieldset class="eq"><legend></legend><label class="liga"><input type="checkbox" data-on ${q.off?'':'checked'}>Entra na prova</label><label>Pergunta<textarea data-c="q" maxlength="150" rows="2">${esc(q.q)}</textarea></label><p class="dica">Marca a bolinha da resposta certa.</p>${[0,1,2,3].map(j=>`<div class="eo"><input type="radio" value="${j}" aria-label="Alternativa ${L[j]} é a certa" ${q.certa===j?'checked':''}><span>${L[j]}</span><input data-c="o" value="${esc(q.o[j])}" maxlength="55" aria-label="Alternativa ${L[j]}"></div>`).join('')}<label>Explicação que aparece depois<input data-c="x" value="${esc(q.x)}" maxlength="110"></label><button type="button" class="lnk" data-qx>Excluir pergunta</button></fieldset>`;
 const slots=(a,n,v)=>Array.from({length:n},(_,i)=>a[i]||v);
 function edRender(){
   if(LS.get('gau_pin')!==CONFIG.PIN){if(!$('#fp'))$('#cel').innerHTML=pinHTML();return}
@@ -2802,51 +2851,67 @@ function edMonta(c){
   $('#cel').innerHTML=`<header><span>Editor</span><button class="lnk" id="vc">Voltar pro controle</button></header><h1>Editar a prova</h1><p>Pra destacar uma palavra na pergunta, põe entre asteriscos: *lomba*. Edita antes da partida; mudar no meio bagunça as notas de quem já respondeu.</p>
   <h2>Diplomas</h2><section id="ed-d">${campo('Título do diploma','nome',c.dip.nome,40)}${campo('Frase de abertura','orgao',c.dip.orgao,70)}<div class="e2">${campo('Acertos para passar','min',c.min,2,'type="number" min="1" max="15"')}${campo('Segundos por pergunta','tempo',c.tempo,3,'type="number" min="5" max="180"')}</div></section>
   <h3>Nome conforme a nota</h3><section id="ed-t">${slots(c.titulos,5,['','']).map(t=>`<div class="et">${campo('A partir de','n',t[0],2,'type="number" min="0" max="15"')}${campo('Título','t',t[1],32)}</div>`).join('')}</section>
-  <h3>Prêmios extras</h3><section id="ed-h">${['Quem mais acertou no cruzamento','Quem mais pontuou no Migué','Quem ganhou a tradução'].map((l,i)=>campo(l,'h',c.dip.hon[i],34)).join('')}</section>
-  <h2>Quiz</h2><section id="ed-q">${c.quiz.map(qHTML).join('')}</section><button class="btn" id="qmais">Adicionar pergunta</button>
-  <h2>Cruzamento</h2><p>Linha em branco não entra no jogo.</p><section id="ed-p">${slots(c.pares,10,{g:'',b:''}).map(q=>`<div class="e2">${campo('Gaúcho','g',q.g,18)}${campo('Baiano','b',q.b,18)}</div>`).join('')}</section>
-  <h2>O Migué</h2><p>Palavra sem significado fica guardada, mas não entra no jogo.</p><section id="ed-m">${slots(c.migue,6,{w:'',v:''}).map(m=>`<div class="e2">${campo('Palavra','w',m.w,16)}${campo('Significado verdadeiro','v',m.v,70)}</div>`).join('')}</section>
+  <h3>Prêmios extras</h3><section id="ed-h">${['Quem mais acertou no cruzamento','Quem chegou mais perto da música'].map((l,i)=>campo(l,'h',c.dip.hon[i],34)).join('')}</section>
+  <h2>Páginas de explicação</h2><p>{n}, {tempo} e {min} viram sozinhos o número de perguntas, os segundos e a nota.</p><section id="ed-a">${c.avisos.map((a,i)=>`<fieldset class="eq2f"><legend>Antes ${['do quiz','do cruzamento','da história','da música'][i]}</legend>${campo('Título','t',a.t,30)}<label>Texto, uma ideia por linha<textarea data-c="b" maxlength="330" rows="4">${esc(a.b)}</textarea></label></fieldset>`).join('')}</section>
+  <h2>Quiz</h2><p id="qn"></p><section id="ed-q">${c.quiz.map(qHTML).join('')}</section><button class="btn" id="qmais">Adicionar pergunta</button>
+  <h2>Cruzamento</h2><p>Linha em branco não entra no jogo.</p><section id="ed-p">${slots(c.pares,12,{g:'',b:''}).map(q=>`<div class="e2">${campo('Gaúcho','g',q.g,18)}${campo('Baiano','b',q.b,18)}</div>`).join('')}</section>
   <h2>História do Bento</h2><section id="ed-b"><label>Tom da história<select id="tom">${TONS.map((t,i)=>`<option value="${i}" ${i===c.tom?'selected':''}>${t.n}</option>`).join('')}</select></label><p class="dica">Trocar o tom substitui as 5 falas em gauchês. Depois dá pra mexer em cada uma.</p>${c.bento.map((s,i)=>`<fieldset class="eq2f"><legend>Cena ${i+1}</legend>${campo('Título','t',s.t,28)}<label>Gauchês<textarea data-c="g" maxlength="340" rows="5">${esc(s.g)}</textarea></label><label>Tradução<textarea data-c="b" maxlength="260" rows="4">${esc(s.b)}</textarea></label></fieldset>`).join('')}</section>
-  <h2>Traduza a música</h2><p>Escolhe a música no teu aparelho, marca onde começa e toca em “Usar este trecho”. Se ficar sem áudio, tu canta ao vivo.</p><section id="ed-u">${slots(c.mus,3,{t:'',a:'',l:'',d:'',s:0}).map((m,i)=>`<fieldset class="eq2f" data-i="${i}"><legend>Música ${i+1}</legend><div class="e2">${campo('Nome','t',m.t,40)}${campo('Artista','a',m.a,40)}</div><label>Trecho real, que aparece no final<textarea data-c="l" maxlength="260" rows="4">${esc(m.l)}</textarea></label>${campo('Curiosidade (opcional)','d',m.d,110)}<input type="hidden" data-c="s" value="${m.s||0}"><p class="dica" data-st>${m.s?'Áudio salvo.':'Sem áudio.'}</p><label>Arquivo de áudio<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" data-arq></label><div data-corte hidden><label>Começa em <span data-pos>0:00</span><input type="range" min="0" max="100" step="0.5" value="0" data-ini></label><label>Duração em segundos<input type="number" min="5" max="20" value="15" data-dur></label><div class="e2"><button type="button" class="btn" data-ouve>Ouvir</button><button type="button" class="btn go" data-usa>Usar este trecho</button></div></div>${m.s?'<button type="button" class="lnk" data-semsom>Tirar o áudio</button>':''}</fieldset>`).join('')}</section>
+  <h2>Música</h2><p>Cola as três estrofes, um verso por linha. Depois escolhe o mp3 e toca em “Usar esta música”. A terceira é a que eles vão adivinhar; sem ela, esta etapa não aparece.</p><section id="ed-u">${(m=>`<fieldset class="eq2f" data-i="0"><legend>A música</legend><div class="e2">${campo('Nome','t',m.t,40)}${campo('Artista','a',m.a,40)}</div>${['1ª estrofe, com a letra na tela','2ª estrofe, com a letra na tela','3ª estrofe, a de adivinhar'].map((l,i)=>`<label>${l}<textarea data-c="e" maxlength="320" rows="4">${esc(m.e[i])}</textarea></label><div class="e2">${campo('Começa em','de',mmss(m.a3[i][0]),7)}${campo('Termina em','ate',mmss(m.a3[i][1]),7)}</div>`).join('')}${campo('O que a 3ª quer dizer','d',m.d,200)}<input type="hidden" data-c="s" value="${m.s||0}"><input type="hidden" data-c="o" value="${m.o||0}"><input type="hidden" data-c="n" value="${m.n||0}"><input type="hidden" data-c="q" value="${esc(JSON.stringify(m.q||[]))}"><p class="dica" data-st role="status">${m.s?'Áudio salvo.':'Sem áudio ainda.'}</p><label>Arquivo da música<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" data-arq></label><button type="button" class="btn go" data-usa disabled>Usar esta música</button><button type="button" class="btn" data-marca>Ajustar o tempo dos versos</button><p class="dica" data-sq>Se a letra aparecer fora do tempo, toca aqui e marca o começo de cada verso.</p></fieldset>`)(c.mus[0]||ORIGINAL.mus[0])}</section>
   <button class="lnk" id="orig">Voltar tudo ao original</button><div class="salva"><span id="stt" role="status"></span><button class="btn go" id="sv">Salvar</button></div>`;
   numera();
 }
-function numera(){document.querySelectorAll('.eq').forEach((f,i)=>{f.querySelector('legend').textContent='Pergunta '+(i+1);f.querySelectorAll('[type=radio]').forEach(r=>r.name='c'+i)});$('#qmais').disabled=document.querySelectorAll('.eq').length>=15}
+function numera(){const qa=document.querySelectorAll('[data-on]:checked').length;$('#qn').textContent=`${qa} na prova, ${document.querySelectorAll('.eq').length-qa} guardadas. Desmarca “Entra na prova” pra tirar uma sem apagar.`;document.querySelectorAll('.eq').forEach((f,i)=>{f.querySelector('legend').textContent='Pergunta '+(i+1);f.querySelectorAll('[type=radio]').forEach(r=>r.name='c'+i)});$('#qmais').disabled=document.querySelectorAll('.eq').length>=20}
 const lin=(id,ks)=>[...$(id).children].map(d=>Object.fromEntries(ks.map(k=>[k,d.querySelector(`[data-c=${k}]`).value.trim()])));
 function edLe(){
   const falha=(m,e)=>{throw Object.assign(new Error(m),{e})},v=(id,k)=>$(id).querySelector(`[data-c=${k}]`);
   const quiz=[...document.querySelectorAll('.eq')].map((f,i)=>{const g=k=>[...f.querySelectorAll(`[data-c=${k}]`)],q=g('q')[0].value.trim(),vz=g('o').find(o=>!o.value.trim()),r=f.querySelector('[type=radio]:checked');
     if(!q)falha(`Pergunta ${i+1} está sem texto.`,g('q')[0]);if(vz)falha(`Pergunta ${i+1} tem alternativa vazia.`,vz);if(!r)falha(`Marca a resposta certa da pergunta ${i+1}.`,g('o')[0]);
-    return{q,o:g('o').map(o=>o.value.trim()),certa:+r.value,x:g('x')[0].value.trim()}});
-  if(!quiz.length)falha('O quiz precisa de pelo menos uma pergunta.',$('#qmais'));
+    return{q,o:g('o').map(o=>o.value.trim()),certa:+r.value,x:g('x')[0].value.trim(),off:!f.querySelector('[data-on]').checked}}),naProva=quiz.filter(q=>!q.off).length;
+  if(!naProva)falha('Deixa pelo menos uma pergunta na prova.',$('#qmais'));
   const min=+v('#ed-d','min').value,tempo=+v('#ed-d','tempo').value;
-  if(!(min>=1&&min<=quiz.length))falha(`Acertos para passar tem que ficar entre 1 e ${quiz.length}.`,v('#ed-d','min'));
+  if(!(min>=1&&min<=naProva))falha(`Acertos para passar tem que ficar entre 1 e ${naProva}.`,v('#ed-d','min'));
   if(!(tempo>=5&&tempo<=180))falha('Tempo por pergunta: entre 5 e 180 segundos.',v('#ed-d','tempo'));
   const titulos=lin('#ed-t',['n','t']).filter(t=>t.t).map(t=>[+t.n,t.t]).sort((a,b)=>a[0]-b[0]);
   if(!titulos.length||titulos[0][0]!==0)falha('Falta um título a partir da nota 0.',v('#ed-t','n'));
   const par=(id,a,b,nome)=>lin(id,[a,b]).filter((l,i)=>{if(!l[a]!==!l[b])falha(`${nome}: linha ${i+1} está pela metade.`,$(id).children[i].querySelector('input'));return l[a]});
   const nm=v('#ed-d','nome').value.trim();if(!nm)falha('O diploma precisa de um título.',v('#ed-d','nome'));
-  return{quiz,min,tempo,titulos,dip:{nome:nm,orgao:v('#ed-d','orgao').value.trim(),hon:[...document.querySelectorAll('#ed-h input')].map((h,i)=>h.value.trim()||ORIGINAL.dip.hon[i])},pares:par('#ed-p','g','b','Cruzamento'),migue:lin('#ed-m',['w','v']).filter(m=>m.w),v:2,tom:+$('#tom').value,bento:[...document.querySelectorAll('#ed-b fieldset')].map((f,i)=>{const o=Object.fromEntries(['t','g','b'].map(k=>[k,f.querySelector(`[data-c=${k}]`).value.trim()]));for(const k in o)if(!o[k])falha(`História, cena ${i+1}: tem campo vazio.`,f.querySelector(`[data-c=${k}]`));return o}),mus:lin('#ed-u',['t','a','l','d','s']).map(m=>({...m,s:+m.s})).filter((m,i,a)=>{if(!m.t&&!m.l&&!m.s)return false;if(!m.t||!m.l)falha(`Música ${i+1}: falta o nome ou o trecho real.`,$('#ed-u').children[i].querySelector(m.t?'[data-c=l]':'[data-c=t]'));if(a.slice(0,i).some(z=>!z.t&&!z.l&&!z.s))falha('Preenche as músicas em ordem, sem pular a de cima.',$('#ed-u [data-c=t]'));return true})};
+  return{quiz,min,tempo,titulos,dip:{nome:nm,orgao:v('#ed-d','orgao').value.trim(),hon:[...document.querySelectorAll('#ed-h input')].map((h,i)=>h.value.trim()||ORIGINAL.dip.hon[i])},pares:par('#ed-p','g','b','Cruzamento'),avisos:lin('#ed-a',['t','b']).map((a,i)=>({t:a.t||ORIGINAL.avisos[i].t,b:a.b||ORIGINAL.avisos[i].b})),v:4,tom:+$('#tom').value,bento:[...document.querySelectorAll('#ed-b fieldset')].map((f,i)=>{const o=Object.fromEntries(['t','g','b'].map(k=>[k,f.querySelector(`[data-c=${k}]`).value.trim()]));for(const k in o)if(!o[k])falha(`História, cena ${i+1}: tem campo vazio.`,f.querySelector(`[data-c=${k}]`));return o}),mus:[edMus(falha)]};
 }
 const PCM={};let prev;
-const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const mmss=s=>{const r=Math.round(s*10)/10,m=Math.floor(r/60),g=Math.round((r-m*60)*10)/10;return m+':'+(g<10?'0':'')+String(g).replace('.',',')};
+const seg=t=>{const m=String(t).trim().replace(',','.').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);return m?(+m[1]||0)*60+ +m[2]:NaN};
+function edMus(falha){const f=$('#ed-u fieldset'),g=k=>[...f.querySelectorAll(`[data-c=${k}]`)],e=g('e').map(z=>z.value.trim()),de=g('de'),at=g('ate');
+  const a3=de.map((z,i)=>{const a=seg(z.value),b=seg(at[i].value);if(!(a>=0))falha('Música: tempo no formato 1:03.',z);if(!(b>a))falha('Música: o fim tem que ser depois do começo, no formato 1:24.',at[i]);if(i&&a<seg(at[i-1].value)-.01)falha('Música: as estrofes têm que estar em ordem, sem encavalar.',z);return[a,b]});
+  if(a3[2][1]-a3[0][0]>120)falha('Música: do começo ao fim pode ter no máximo 2 minutos.',at[2]);
+  const s=+g('s')[0].value,o=+g('o')[0].value,n=+g('n')[0].value;if(s&&(a3[0][0]<o-.05||a3[2][1]>o+n+.6))falha('Música: mudou o tempo. Escolhe o arquivo e toca em “Usar esta música” de novo.',de[0]);
+  if(s&&!e[2])falha('Música: falta colar a 3ª estrofe.',g('e')[2]);
+  let q=JSON.parse(g('q')[0].value||'[]');const nl=e.map(t=>t.split('\n').filter(z=>z.trim()).length);let k=0;
+  if(q.length!==nl.reduce((a,b)=>a+b,0)||nl.some((m,i)=>{const r=q.slice(k,k+=m);return r.some(z=>z<a3[i][0]-1||z>a3[i][1])}))q=e[2]?[]:q;
+  return{t:g('t')[0].value.trim()||'Música',a:g('a')[0].value.trim(),e,a3,q,s,o,n,d:g('d')[0].value.trim()}}
 async function abreAudio(f,inp){const st=f.querySelector('[data-st]'),a=inp.files[0];if(!a)return;st.textContent='Lendo o arquivo…';
-  try{AC=AC||new(window.AudioContext||webkitAudioContext)();const b=PCM[f.dataset.i]=await AC.decodeAudioData(await a.arrayBuffer());f.querySelector('[data-ini]').max=Math.max(0,Math.floor(b.duration-5));f.querySelector('[data-corte]').hidden=false;st.textContent=`${a.name}, ${mmss(b.duration)}. Escolhe o trecho.`}
+  try{AC=AC||new(window.AudioContext||webkitAudioContext)();const b=PCM[0]=await AC.decodeAudioData(await a.arrayBuffer());f.querySelector('[data-usa]').disabled=false;st.textContent=`Arquivo lido, ${mmss(b.duration)}. Agora toca em “Usar esta música”.`}
   catch(e){st.textContent='Não consegui ler este arquivo. Tenta um mp3.'}}
-async function corta(f){const b=PCM[f.dataset.i],ini=+f.querySelector('[data-ini]').value,dur=Math.min(20,Math.max(5,+f.querySelector('[data-dur]').value||15),b.duration-ini),sr=22050,n=Math.floor(dur*sr);
-  const o=new OfflineAudioContext(1,n,sr),s=o.createBufferSource(),g=o.createGain();s.buffer=b;g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(1,.15);g.gain.setValueAtTime(1,dur-.5);g.gain.linearRampToValueAtTime(0,dur);s.connect(g).connect(o.destination);s.start(0,ini,dur);
+async function corta(b,ini,dur){const sr=22050,n=Math.floor(dur*sr),o=new OfflineAudioContext(1,n,sr),s=o.createBufferSource();s.buffer=b;s.connect(o.destination);s.start(0,ini,dur);
   const c=(await o.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+n*2));let pk=.01;for(const z of c)pk=Math.max(pk,Math.abs(z));
   const w=(p,t)=>[...t].forEach((q,i)=>v.setUint8(p+i,q.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++)v.setInt16(44+i*2,c[i]/pk*.95*32767,true);
   return new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(new Blob([v],{type:'audio/wav'}))})}
-async function edSom(t){const f=t.closest('fieldset'),st=f.querySelector('[data-st]');
-  if(t.dataset.semsom!==undefined){f.querySelector('[data-c=s]').value=0;st.textContent='Áudio tirado. Falta salvar.';t.remove();sujo=true;return}
-  if(prev){prev.pause();prev=null;if(t.dataset.ouve!==undefined&&t.textContent==='Parar'){t.textContent='Ouvir';return}}
-  t.disabled=true;const d=await corta(f);
-  if(t.dataset.ouve!==undefined){prev=new Audio(d);prev.onended=()=>{t.textContent='Ouvir'};prev.play();t.textContent='Parar'}
-  else{st.textContent='Enviando…';const ok=await store.somSet(f.dataset.i,d);st.textContent=ok?'Trecho enviado. Agora toca em Salvar lá embaixo.':'Não enviou. Tenta de novo.';if(ok){f.querySelector('[data-c=s]').value=Date.now();sujo=true;$('#stt').textContent='Alterações não salvas'}}
-  t.disabled=false}
-function edMuda(e){const t=e.target;
+async function marca(f,t){const sq=f.querySelector('[data-sq]'),g=k=>f.querySelector(`[data-c=${k}]`),ls=[...f.querySelectorAll('[data-c=e]')].flatMap(z=>z.value.split('\n').filter(y=>y.trim()));
+  if(f._mk){const m=f._mk;m.q.push(+(m.a.currentTime+ +g('o').value).toFixed(2));if(m.q.length<ls.length){t.textContent='Toca aqui quando começar: '+ls[m.q.length];return}
+    m.a.pause();f._mk=null;g('q').value=JSON.stringify(m.q);t.textContent='Ajustar de novo';sq.textContent='Tempo dos versos marcado. Falta salvar.';sujo=true;$('#stt').textContent='Alterações não salvas';return}
+  if(!ls.length){sq.textContent='Cola as estrofes primeiro, um verso por linha.';return}
+  if(!+g('s').value){sq.textContent='Escolhe o arquivo e toca em “Usar esta música” primeiro.';return}
+  sq.textContent='Carregando…';const d=f._clip||await store.somGet(0);if(!d){sq.textContent='Não achei o áudio salvo. Envia de novo.';return}
+  const a=new Audio(d);f._mk={a,q:[]};a.onended=()=>{if(f._mk){f._mk=null;t.textContent='Ajustar o tempo dos versos';sq.textContent='A música acabou antes do último verso. Tenta de novo.'}};
+  await a.play();sq.textContent='Ouve e toca no botão no começo de cada verso.';t.textContent='Toca aqui quando começar: '+ls[0]}
+async function edSom(t){const f=t.closest('fieldset'),st=f.querySelector('[data-st]'),g=k=>f.querySelector(`[data-c=${k}]`);
+  if(t.dataset.marca!==undefined)return marca(f,t);
+  const b=PCM[0];if(!b)return;const de=seg(f.querySelector('[data-c=de]').value),at=seg([...f.querySelectorAll('[data-c=ate]')][2].value);
+  if(!(de>=0&&at>de&&at-de<=120&&at<=b.duration+.5)){st.textContent='Confere os tempos: começo da 1ª e fim da 3ª, no formato 1:03, com até 2 minutos.';return}
+  t.disabled=true;st.textContent='Cortando e enviando…';const dur=Math.min(at-de+.5,b.duration-de),d=await corta(b,de,dur),ok=await store.somSet(0,d);t.disabled=false;
+  st.textContent=ok?'Música enviada. Agora toca em Salvar lá embaixo.':'Não enviou. Tenta de novo.';
+  if(ok){f._clip=d;g('s').value=Date.now();g('o').value=de;g('n').value=dur;sujo=true;$('#stt').textContent='Alterações não salvas'}}
+function edMuda(e){const t=e.target;if(t.dataset.on!==undefined)numera();
   if(t.id==='tom'){if(confirm('Trocar as 5 falas em gauchês por este tom?')){t.dataset.v=t.value;document.querySelectorAll('#ed-b [data-c=g]').forEach((x,i)=>x.value=TONS[t.value].g[i]);sujo=true;$('#stt').textContent='Alterações não salvas'}else t.value=t.dataset.v||String(CONFIG.TOM||0)}
   if(t.dataset.arq!==undefined)abreAudio(t.closest('fieldset'),t)}
 function edClique(e){
@@ -2867,7 +2932,7 @@ if(TV){document.documentElement.classList.add('tv');document.body.innerHTML='<ma
   addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();toque=true;prox()}if(['ArrowLeft','PageUp'].includes(e.key))volta();if(e.key==='f')document.documentElement.requestFullscreen?.()});
   addEventListener('click',()=>{som(440,.01,'sine',.001);toque=true;avisaSom();if(/bloqueou o som/.test($('.alerta')?.textContent||''))alerta('')});addEventListener('resize',()=>{if(step().k==='match'&&R.st.p===1)linhas()});
   if(location.protocol==='file:')alerta('Aberto como arquivo: serve só pra ver as telas. Os celulares só entram com o app publicado no GitHub Pages.');
-}else{document.body.innerHTML='<main id="cel"><h2>Conectando…</h2></main>';render=MODO==='editor'?edRender:celRender;document.body.addEventListener('click',MODO==='editor'?edClique:clique);if(MODO==='editor'){document.body.addEventListener('change',edMuda);document.body.addEventListener('input',e=>{if(e.target.dataset.ini!==undefined){e.target.closest('label').querySelector('[data-pos]').textContent=mmss(+e.target.value);return}if(e.target.dataset.dur!==undefined||e.target.type==='file'||e.target.id==='tom'||e.target.id==='pin')return;sujo=true;if($('#stt'))$('#stt').textContent='Alterações não salvas'});addEventListener('beforeunload',e=>{if(sujo)e.preventDefault()})};document.body.addEventListener('submit',envia);document.body.addEventListener('change',e=>{if(e.target.id==='pl'){const v=+e.target.value;e.target.blur();ir(v)}})}
+}else{document.body.innerHTML='<main id="cel"><h2>Conectando…</h2></main>';render=MODO==='editor'?edRender:celRender;document.body.addEventListener('click',MODO==='editor'?edClique:clique);if(MODO==='editor'){document.body.addEventListener('change',edMuda);document.body.addEventListener('input',e=>{if(e.target.type==='file'||e.target.id==='tom'||e.target.id==='pin')return;sujo=true;if($('#stt'))$('#stt').textContent='Alterações não salvas'});addEventListener('beforeunload',e=>{if(sujo)e.preventDefault()})};document.body.addEventListener('submit',envia);document.body.addEventListener('change',e=>{if(e.target.id==='pl'){const v=+e.target.value;e.target.blur();ir(v)}})}
 store.sub(v=>{R=norm(v);if(!ans('match')[ME]&&step().k==='lobby')parte={sel:null,m:{}};render()});
 addEventListener('click',()=>{navigator.wakeLock?.request('screen').catch(()=>{})});
 let ct;store.conn(c=>{clearTimeout(ct);if(!c)ct=setTimeout(()=>{if(!$('.alerta'))alerta('Reconectando… confere a internet.')},5000);else if(/Reconectando/.test($('.alerta')?.textContent||''))alerta('')});
